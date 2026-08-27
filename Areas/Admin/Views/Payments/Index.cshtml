@@ -1,0 +1,133 @@
+﻿@model List<WySport.Areas.Admin.Controllers.PaymentsController.PaymentViewModel>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Thanh toán";
+
+    // 1. Đếm tổng số giao dịch hợp lệ (Loại trừ Thất bại và Hoàn tiền)
+    int validCount = Model?.Count(x => x.payment_status != "Thất bại" && x.payment_status != "Hoàn tiền") ?? 0;
+
+    // 2. Tính tổng tiền THỰC THU (Chỉ tính những đơn đã cầm chắc tiền trong tay)
+    decimal totalRevenue = Model?.Where(x => x.payment_status == "Đã thanh toán").Sum(x => x.amount) ?? 0;
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-credit-card-fill me-2 text-success"></i>QUẢN LÝ THANH TOÁN</h3>
+        
+        <div>
+            <span class="badge bg-primary fs-6 px-3 py-2 shadow-sm me-2">
+                <i class="bi bi-cash-coin me-1"></i> Thực thu: @totalRevenue.ToString("N0")đ
+            </span>
+            <span class="badge bg-success fs-6 px-3 py-2 shadow-sm">
+                <i class="bi bi-receipt me-1"></i> Tổng: @validCount giao dịch hợp lệ
+            </span>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold shadow-sm"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold shadow-sm"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover table-borderless mb-0 align-middle">
+                <thead class="table-light border-bottom">
+                    <tr>
+                        <th class="ps-4 py-3">Mã GD</th>
+                        <th class="py-3">Mã Đơn & Khách</th>
+                        <th class="py-3">Phương thức</th>
+                        <th class="py-3">Số tiền</th>
+                        <th class="py-3">Ngày GD</th>
+                        <th class="text-center py-3">Trạng thái</th>
+                        <th class="text-center py-3">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            // Làm mờ đi những dòng giao dịch thất bại/hủy để dễ nhìn hơn
+                            string rowClass = (item.payment_status == "Thất bại" || item.payment_status == "Hoàn tiền") ? "border-bottom opacity-50 bg-light" : "border-bottom";
+                            
+                            <tr class="@rowClass">
+                                <td class="ps-4 fw-bold text-secondary">#@item.payment_id</td>
+                                <td>
+                                    <a href="/Admin/Orders/Details/@item.order_id" class="text-decoration-none fw-bold text-primary">Đơn #@item.order_id</a>
+                                    <div class="text-muted small"><i class="bi bi-person me-1"></i>@item.customer_name</div>
+                                </td>
+                                <td>
+                                    @if (item.payment_method.ToLower().Contains("vnpay"))
+                                    {
+                                        <span class="badge bg-info text-dark"><i class="bi bi-qr-code-scan me-1"></i>VNPay</span>
+                                    }
+                                    else if (item.payment_method.ToLower().Contains("momo"))
+                                    {
+                                        <span class="badge" style="background-color: #a50064;"><i class="bi bi-wallet2 me-1"></i>MoMo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary"><i class="bi bi-cash me-1"></i>@item.payment_method</span>
+                                    }
+                                </td>
+                                <td class="fw-bold text-success">@item.amount.ToString("N0")đ</td>
+                                <td>@item.payment_date.ToString("dd/MM/yyyy HH:mm")</td>
+                                
+                                <td class="text-center">
+                                    @if (item.payment_status == "Đã thanh toán")
+                                    {
+                                        <span class="badge bg-success px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>@item.payment_status</span>
+                                    }
+                                    else if (item.payment_status == "Hoàn tiền")
+                                    {
+                                        <span class="badge bg-dark px-2 py-1"><i class="bi bi-arrow-return-left me-1"></i>@item.payment_status</span>
+                                    }
+                                    else if (item.payment_status == "Thất bại")
+                                    {
+                                        <span class="badge bg-danger px-2 py-1"><i class="bi bi-x-circle-fill me-1"></i>@item.payment_status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-hourglass-split me-1"></i>@item.payment_status</span>
+                                    }
+                                </td>
+                                
+                                <td class="text-center" style="width: 150px;">
+                                    <a href="/Admin/Payments/PrintInvoice?orderId=@item.order_id" target="_blank" class="btn btn-sm btn-outline-primary fw-bold mb-2 w-100 shadow-sm">
+                                        <i class="bi bi-printer-fill me-1"></i> In Hóa Đơn
+                                    </a>
+
+                                    <div class="dropdown w-100">
+                                        <button class="btn btn-sm btn-secondary dropdown-toggle w-100 fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            Cập nhật
+                                        </button>
+                                        <ul class="dropdown-menu shadow">
+                                            <li><a class="dropdown-item text-success fw-bold" href="/Admin/Payments/UpdateStatus?id=@item.payment_id&newStatus=Đã thanh toán">Đã thanh toán</a></li>
+                                            <li><a class="dropdown-item text-warning fw-bold" href="/Admin/Payments/UpdateStatus?id=@item.payment_id&newStatus=Chờ thanh toán">Chờ thanh toán</a></li>
+                                            <li><a class="dropdown-item text-danger fw-bold" href="/Admin/Payments/UpdateStatus?id=@item.payment_id&newStatus=Thất bại">Thất bại</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item text-dark fw-bold" href="/Admin/Payments/UpdateStatus?id=@item.payment_id&newStatus=Hoàn tiền" onclick="return confirm('Xác nhận đã Hoàn tiền cho khách hàng?');">Hoàn tiền</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-wallet fs-1 d-block mb-2"></i> Chưa có giao dịch thanh toán nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

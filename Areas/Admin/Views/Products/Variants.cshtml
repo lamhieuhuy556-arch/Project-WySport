@@ -1,0 +1,203 @@
+﻿@model List<WySport.Models.ProductVariant>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Phân loại";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-tags text-warning me-2"></i>PHÂN LOẠI: @ViewBag.ProductName</h3>
+        <a href="/Admin/Products/Index" class="btn btn-outline-secondary fw-bold shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i> Về danh sách SP
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold shadow-sm"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold shadow-sm"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-dark text-white fw-bold py-3">
+                    <i class="bi bi-plus-circle me-2"></i>THÊM PHÂN LOẠI MỚI
+                </div>
+                <div class="card-body bg-white">
+                    <form action="/Admin/Products/AddVariant" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="product_id" value="@ViewBag.ProductId" />
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Mã SKU (Tùy chọn)</label>
+                            <input type="text" class="form-control" name="sku" placeholder="Bỏ trống tự tạo mã...">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Màu sắc (Tùy chọn)</label>
+                            <input type="text" class="form-control" name="color" placeholder="VD: Đỏ, Xanh... (Bỏ trống nếu không có)">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Kích cỡ (Tùy chọn)</label>
+                            <input type="text" class="form-control" name="size" placeholder="VD: XL, 42... (Bỏ trống nếu không có)">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-primary">Ảnh của phân loại này (Tùy chọn)</label>
+                            <input type="file" class="form-control border-primary" name="VariantImage" accept="image/*">
+                            <small class="text-muted">Hình này sẽ hiện khi khách chọn màu tương ứng</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Số lượng kho (Bắt buộc)</label>
+                            <input type="number" class="form-control" name="stock_quantity" min="0" value="10" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning w-100 fw-bold shadow-sm">
+                            <i class="bi bi-save me-1"></i> LƯU BIẾN THỂ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-bold py-3 border-bottom">
+                    <i class="bi bi-list-check me-2 text-success"></i>CÁC PHÂN LOẠI HIỆN CÓ
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4 py-3 text-secondary text-center">Hình</th>
+                                    <th class="py-3 text-secondary">Mã SKU</th>
+                                    <th class="py-3 text-secondary">Màu sắc</th>
+                                    <th class="text-center py-3 text-secondary">Kích cỡ</th>
+                                    <th class="text-center py-3 text-secondary">Tồn kho</th>
+                                    <th class="text-center pe-4 py-3 text-secondary">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Count > 0)
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr class="border-bottom">
+                                            <td class="ps-4 text-center">
+                                                @if (!string.IsNullOrEmpty(item.image_url))
+                                                {
+                                                    <img src="@item.image_url" style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;" class="shadow-sm border" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted"><i class="bi bi-image"></i></span>
+                                                }
+                                            </td>
+                                            
+                                            <td class="fw-bold text-muted">@item.sku</td>
+                                            <td class="fw-bold" style="color: #002D62;">@(string.IsNullOrEmpty(item.color) ? "-" : item.color)</td>
+                                            <td class="text-center fw-bold text-danger fs-5">@(string.IsNullOrEmpty(item.size) ? "-" : item.size)</td>
+                                            <td class="text-center fw-semibold">
+                                                <span class="badge @(item.stock_quantity > 0 ? "bg-success" : "bg-danger") fs-6 px-3">
+                                                    @item.stock_quantity
+                                                </span>
+                                            </td>
+                                            <td class="text-center pe-4">
+                                                <button type="button" class="btn btn-sm btn-outline-warning shadow-sm me-1" title="Sửa phân loại"
+                                                        data-bs-toggle="modal" data-bs-target="#editModal-@item.variant_id">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </button>
+
+                                                <form action="/Admin/Products/DeleteVariant" method="post" class="d-inline">
+                                                    <input type="hidden" name="variant_id" value="@item.variant_id" />
+                                                    <input type="hidden" name="product_id" value="@item.product_id" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger shadow-sm" title="Xóa phân loại" onclick="return confirm('Bạn có chắc chắn muốn xóa không?');">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            Sản phẩm này chưa có kho hàng. Hãy thêm ở khung bên trái!
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    foreach (var item in Model)
+    {
+        <div class="modal fade" id="editModal-@item.variant_id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Sửa thông tin phân loại</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form action="/Admin/Products/EditVariant" method="post" enctype="multipart/form-data">
+                        <div class="modal-body p-4">
+                            <input type="hidden" name="variant_id" value="@item.variant_id" />
+                            <input type="hidden" name="product_id" value="@item.product_id" />
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-muted">Mã SKU</label>
+                                <input type="text" class="form-control" name="sku" value="@item.sku">
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-bold">Màu sắc</label>
+                                    <input type="text" class="form-control" name="color" value="@item.color">
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-bold">Kích cỡ</label>
+                                    <input type="text" class="form-control" name="size" value="@item.size">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Tồn kho</label>
+                                <input type="number" class="form-control text-danger fw-bold" name="stock_quantity" min="0" value="@item.stock_quantity" required>
+                            </div>
+
+                            <div class="mb-3 p-3 bg-light rounded border">
+                                <label class="form-label fw-bold text-primary">Thay đổi ảnh (Tùy chọn)</label>
+                                @if (!string.IsNullOrEmpty(item.image_url))
+                                {
+                                    <div class="mb-2 d-flex align-items-center">
+                                        <img src="@item.image_url" style="width: 50px; height: 50px; object-fit: cover;" class="rounded me-3 border">
+                                        <small class="text-muted fst-italic">Ảnh hiện tại</small>
+                                    </div>
+                                }
+                                <input type="file" class="form-control form-control-sm" name="VariantImage" accept="image/*">
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <button type="button" class="btn btn-secondary fw-bold" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-warning fw-bold"><i class="bi bi-check-lg"></i> Cập nhật</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}

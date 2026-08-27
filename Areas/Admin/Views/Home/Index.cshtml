@@ -1,0 +1,98 @@
+﻿@{
+    // Chỉ định sử dụng Layout dành riêng cho Admin
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Bảng Điều Khiển";
+}
+
+<h3 class="mb-4 fw-bold">BÁO CÁO THỐNG KÊ TỔNG QUAN</h3>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-cash-coin me-2"></i>Doanh thu tổng cộng</h6>
+                <h3 class="fw-bold mt-3">@Convert.ToDecimal(ViewBag.TotalRevenue).ToString("N0") ₫</h3>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-cart-check me-2"></i>Tổng số đơn hàng</h6>
+                <h3 class="fw-bold mt-3">@ViewBag.TotalOrders Đơn</h3>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-box-seam me-2"></i>Sản phẩm trong kho</h6>
+                <h3 class="fw-bold mt-3">@ViewBag.TotalProducts SP</h3>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-danger text-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-people me-2"></i>Tổng khách hàng</h6>
+                <h3 class="fw-bold mt-3">@ViewBag.TotalUsers Người</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center py-3">
+        <div><i class="bi bi-clock-history text-warning me-2 fs-5 align-middle"></i>Đơn hàng chờ xử lý gần đây</div>
+        <a href="/Admin/Orders" class="btn btn-sm btn-outline-primary fw-bold px-3">Xem tất cả đơn</a>
+    </div>
+    <div class="card-body p-0">
+        @{
+            var recentOrders = ViewBag.RecentOrders as List<WySport.Areas.Admin.Controllers.PendingOrder>;
+        }
+
+        @if (recentOrders != null && recentOrders.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4 py-3">Mã Đơn</th>
+                            <th class="py-3">Khách hàng</th>
+                            <th class="py-3">Ngày đặt</th>
+                            <th class="text-danger fw-bold text-end py-3">Tổng tiền</th>
+                            <th class="text-center pe-4 py-3">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in recentOrders)
+                        {
+                            <tr class="border-bottom">
+                                <td class="ps-4 fw-bold text-muted">#@order.order_id</td>
+                                <td class="fw-bold text-dark">@order.customer_name</td>
+                                <td>@order.created_at.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-danger fw-bold text-end fs-5">@order.total_amount.ToString("N0") ₫</td>
+                                <td class="text-center pe-4">
+                                    <span class="badge bg-warning text-dark px-3 py-2 shadow-sm">
+                                        <i class="bi bi-hourglass-split me-1"></i> Chờ xử lý
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="p-5 text-center text-muted">
+                <i class="bi bi-check2-circle fs-1 text-success d-block mb-3"></i>
+                <h5 class="fw-bold">Tuyệt vời!</h5>
+                <p class="mb-0">Chưa có đơn hàng nào cần xử lý ngay.</p>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,204 @@
+﻿@using WySport.Models
+@model List<Product>
+@{
+    ViewData["Title"] = ViewBag.SportTitle;
+    var currentCatId = Context.Request.Query["categoryId"].ToString();
+    var currentBrandId = Context.Request.Query["brandId"].ToString(); // Lấy Brand ID từ URL
+    var currentSport = ViewBag.CurrentSport as string;
+    var currentPrice = ViewBag.CurrentPrice as string;
+    var currentSearch = ViewBag.CurrentSearch as string;
+
+    // Xác định xem đây là trang chung hay trang bộ môn
+    bool isGeneralPage = string.IsNullOrEmpty(currentSport);
+    
+    // Nếu trang chung thì cho sản phẩm full 12 cột, nếu trang bộ môn thì chừa 3 cột cho bộ lọc
+    string gridClass = isGeneralPage ? "col-12" : "col-lg-9 col-md-8";
+
+    // HÀM HỖ TRỢ: Nhận đủ 4 tham số (Sport, Category, Brand, Price) để không làm mất bộ lọc
+    string GetUrl(string s, string c, string b, string p)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(s)) parts.Add("sport=" + s);
+        if (!string.IsNullOrEmpty(c)) parts.Add("categoryId=" + c);
+        if (!string.IsNullOrEmpty(b)) parts.Add("brandId=" + b);
+        if (!string.IsNullOrEmpty(p)) parts.Add("price=" + p);
+        if (!string.IsNullOrEmpty(currentSearch)) parts.Add("search=" + currentSearch);
+        return "/Products" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+    }
+}
+
+<style>
+    /* Hiệu ứng hover cho menu cột bên trái */
+    .hover-orange:hover {
+        color: #FF8C00 !important;
+        font-weight: bold;
+        padding-left: 5px;
+        transition: 0.3s;
+    }
+    
+    /* Highlight danh mục đang được chọn */
+    .cat-active {
+        color: #FF8C00 !important;
+        font-weight: bold;
+        border-left: 3px solid #FF8C00;
+        padding-left: 8px !important;
+    }
+</style>
+
+<div class="container mt-4 mb-5" style="max-width: 1200px;">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none" style="color: #002D62;"><i class="bi bi-house-door-fill"></i> Trang chủ</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Sản phẩm</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        @if (!isGeneralPage)
+        {
+            <div class="col-lg-3 col-md-4 mb-4">
+                <div class="card border-0 shadow-sm rounded-3 p-4 sticky-top" style="top: 20px;">
+                    <h5 class="fw-bold mb-3" style="color: #002D62;"><i class="bi bi-funnel-fill text-warning me-2"></i>LỌC SẢN PHẨM</h5>
+                    <hr class="mt-0 mb-3">
+                    
+                    <h6 class="fw-bold mb-3">Theo Danh Mục</h6>
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item px-0 border-0 py-1">
+                            <a href="@GetUrl(currentSport, "", currentBrandId, currentPrice)" class="text-decoration-none d-block @(string.IsNullOrEmpty(currentCatId) ? "cat-active" : "text-dark hover-orange")">
+                                @if (string.IsNullOrEmpty(currentCatId))
+                                {
+                                    <i class="bi bi-caret-right-fill text-warning me-1" style="font-size: 0.8rem;"></i>
+                                }
+                                Tất cả @(string.IsNullOrEmpty(currentSport) ? "sản phẩm" : "")
+                            </a>
+                        </li>
+
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var cat in ViewBag.Categories)
+                            {
+                                <li class="list-group-item px-0 border-0 py-1">
+                                    <a href="@GetUrl(currentSport, cat.category_id.ToString(), currentBrandId, currentPrice)" class="text-decoration-none d-block @(currentCatId == cat.category_id.ToString() ? "cat-active" : "text-muted hover-orange")">
+                                        @cat.category_name
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    @if (ViewBag.Brands != null && ViewBag.Brands.Count > 0)
+                    {
+                        <h6 class="fw-bold mb-3">Theo Thương Hiệu</h6>
+                        <ul class="list-group list-group-flush mb-4" style="max-height: 250px; overflow-y: auto; scrollbar-width: thin;">
+                            <li class="list-group-item px-0 border-0 py-1">
+                                <a href="@GetUrl(currentSport, currentCatId, "", currentPrice)" class="text-decoration-none d-block @(string.IsNullOrEmpty(currentBrandId) ? "cat-active" : "text-dark hover-orange")">
+                                    @if (string.IsNullOrEmpty(currentBrandId))
+                                    {
+                                        <i class="bi bi-caret-right-fill text-warning me-1" style="font-size: 0.8rem;"></i>
+                                    }
+                                    Tất cả thương hiệu
+                                </a>
+                            </li>
+
+                            @foreach (var brand in ViewBag.Brands)
+                            {
+                                <li class="list-group-item px-0 border-0 py-1">
+                                    <a href="@GetUrl(currentSport, currentCatId, brand.brand_id.ToString(), currentPrice)" class="text-decoration-none d-block @(currentBrandId == brand.brand_id.ToString() ? "cat-active" : "text-muted hover-orange")">
+                                        @brand.brand_name
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    <h6 class="fw-bold mb-3">Theo Khoảng Giá</h6>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 border-0 py-1">
+                            <a href="@GetUrl(currentSport, currentCatId, currentBrandId, "")" class="text-decoration-none d-block @(string.IsNullOrEmpty(currentPrice) ? "cat-active" : "text-dark hover-orange")">
+                                @if (string.IsNullOrEmpty(currentPrice))
+                                {
+                                    <i class="bi bi-caret-right-fill text-warning me-1" style="font-size: 0.8rem;"></i>
+                                }
+                                Tất cả mức giá
+                            </a>
+                        </li>
+                        <li class="list-group-item px-0 border-0 py-1"><a href="@GetUrl(currentSport, currentCatId, currentBrandId, "duoi500")" class="text-decoration-none d-block @(currentPrice == "duoi500" ? "cat-active" : "text-muted hover-orange")">Dưới 500.000đ</a></li>
+                        <li class="list-group-item px-0 border-0 py-1"><a href="@GetUrl(currentSport, currentCatId, currentBrandId, "500den1000")" class="text-decoration-none d-block @(currentPrice == "500den1000" ? "cat-active" : "text-muted hover-orange")">500k - 1 Triệu</a></li>
+                        <li class="list-group-item px-0 border-0 py-1"><a href="@GetUrl(currentSport, currentCatId, currentBrandId, "tren1000")" class="text-decoration-none d-block @(currentPrice == "tren1000" ? "cat-active" : "text-muted hover-orange")">Trên 1 Triệu</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+
+        <div class="@gridClass">
+            <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-3 rounded-3 shadow-sm">
+                <h4 class="fw-bold m-0 text-uppercase" style="color: #FF8C00;">
+                    @if (!string.IsNullOrEmpty(currentSearch))
+                    {
+                        <text>KẾT QUẢ TÌM KIẾM: "@currentSearch"</text>
+                    }
+                    else
+                    {
+                        @(string.IsNullOrEmpty(currentCatId) && string.IsNullOrEmpty(currentBrandId) && string.IsNullOrEmpty(currentPrice) ? ViewBag.SportTitle : "KẾT QUẢ LỌC SẢN PHẨM")
+                    }
+                </h4>
+                <div class="text-muted fw-bold">Tìm thấy <span class="badge bg-primary fs-6">@Model.Count</span> sản phẩm</div>
+            </div>
+
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+            }
+
+            <div class="row g-4">
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <div class="@(isGeneralPage ? "col-lg-3 col-md-4 col-sm-6" : "col-lg-4 col-sm-6")">
+                            <div class="card h-100 border-0 shadow-sm rounded-3 product-card position-relative" style="transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                                
+                                @if (item.discount_price > 0 && item.discount_price < item.base_price)
+                                {
+                                    <span class="badge bg-danger position-absolute" style="top: 10px; right: 10px; z-index: 2;">SALE</span>
+                                }
+
+                                <a href="/Products/Details/@item.product_id" class="text-decoration-none text-dark d-flex flex-column h-100">
+                                    <img src="@item.image_url" class="card-img-top p-3" alt="@item.product_name" style="height: 220px; object-fit: contain;" onerror="this.src='https://placehold.co/250x250?text=No+Image'">
+                                    <div class="card-body text-center d-flex flex-column justify-content-end border-top mt-auto pt-3">
+                                        <small class="text-muted mb-1">@item.category_name</small>
+                                        <h6 class="card-title fw-bold text-truncate mb-2" title="@item.product_name">@item.product_name</h6>
+                                        
+                                        @if (item.discount_price > 0 && item.discount_price < item.base_price)
+                                        {
+                                            <div class="mb-3">
+                                                <span class="card-text fw-bold fs-5 me-2" style="color: #FF8C00;">@item.discount_price.ToString("N0")đ</span>
+                                                <span class="text-muted text-decoration-line-through" style="font-size: 0.9rem;">@item.base_price.ToString("N0")đ</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <p class="card-text fw-bold fs-5 mb-3" style="color: #FF8C00;">@item.base_price.ToString("N0")đ</p>
+                                        }
+
+                                        <button class="btn w-100 text-white fw-bold" style="background-color: #002D62;">
+                                            <i class="bi bi-cart-plus me-1"></i> XEM CHI TIẾT
+                                        </button>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center py-5 bg-white rounded-3 shadow-sm">
+                        <i class="bi bi-box-seam text-muted" style="font-size: 4rem;"></i>
+                        <p class="text-muted fs-5 mt-3">Không tìm thấy sản phẩm nào phù hợp.</p>
+                        <a href="/Products" class="btn btn-outline-primary mt-2">Bỏ lọc & Xem tất cả</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

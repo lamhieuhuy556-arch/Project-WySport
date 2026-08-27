@@ -1,0 +1,102 @@
+﻿@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Báo cáo Thống kê";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>BÁO CÁO THỐNG KÊ</h3>
+        <span class="badge bg-primary fs-6 px-3 py-2 shadow-sm">Năm @ViewBag.CurrentYear</span>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold shadow-sm"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-success text-white border-0 shadow-sm h-100 rounded-3">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-cash-coin fs-1 mb-2 opacity-75"></i>
+                    <h6 class="text-uppercase fw-bold opacity-75">TỔNG DOANH THU THỰC TẾ</h6>
+                    <h2 class="fw-bold mb-0">@(((decimal)ViewBag.TotalRevenue).ToString("N0"))đ</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white border-0 shadow-sm h-100 rounded-3">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-cart-check fs-1 mb-2 opacity-75"></i>
+                    <h6 class="text-uppercase fw-bold opacity-75">TỔNG SỐ ĐƠN HÀNG</h6>
+                    <h2 class="fw-bold mb-0">@ViewBag.TotalOrders <span class="fs-6 fw-normal">đơn</span></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark border-0 shadow-sm h-100 rounded-3">
+                <div class="card-body p-4 text-center">
+                    <i class="bi bi-box-seam fs-1 mb-2 opacity-75"></i>
+                    <h6 class="text-uppercase fw-bold opacity-75">SẢN PHẨM ĐÃ BÁN</h6>
+                    <h2 class="fw-bold mb-0">@ViewBag.TotalProductsSold <span class="fs-6 fw-normal">sản phẩm</span></h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 mb-5">
+        <div class="card-header bg-white fw-bold py-3">
+            <i class="bi bi-graph-up-arrow text-primary me-2"></i> BIỂU ĐỒ DOANH THU 12 THÁNG (NĂM @ViewBag.CurrentYear)
+        </div>
+        <div class="card-body p-4">
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Lấy chuỗi dữ liệu 12 tháng từ C# và chuyển thành mảng số cho Javascript
+    var monthlyDataString = "@ViewBag.MonthlyData";
+    var revenueData = monthlyDataString.split(',').map(Number);
+
+    var ctx = document.getElementById('revenueChart').getContext('2d');
+    var revenueChart = new Chart(ctx, {
+        type: 'bar', // Vẽ biểu đồ cột (bạn có thể đổi thành 'line' nếu thích biểu đồ đường)
+        data: {
+            labels: ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'],
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: revenueData,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)', // Màu nền cột (Xanh dương)
+                borderColor: 'rgba(54, 162, 235, 1)',       // Màu viền cột
+                borderWidth: 1,
+                borderRadius: 4 // Bo góc cho đẹp
+            }]
+        },
+        ptions: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value, index, values) {
+                            // Định dạng số tiền có dấu phẩy cho dễ đọc (VD: 1,000,000)
+                            return value.toLocaleString('vi-VN') + 'đ';
+                        }
+                    }
+                }
+            },
+             plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Doanh thu: ' + context.raw.toLocaleString('vi-VN') + 'đ';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>

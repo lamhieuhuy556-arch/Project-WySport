@@ -1,0 +1,530 @@
+﻿@using WySport.Models
+@using System.Linq
+@model Product
+@{
+    ViewData["Title"] = Model.product_name;
+
+    var variants = ViewBag.Variants as List<WySport.Models.ProductVariant> ?? new List<WySport.Models.ProductVariant>();
+    var colors = variants.Where(v => !string.IsNullOrWhiteSpace(v.color)).Select(v => v.color).Distinct().ToList();
+    var sizes = variants.Where(v => !string.IsNullOrWhiteSpace(v.size)).Select(v => v.size).Distinct().ToList();
+    
+    var listReviews = ViewBag.Reviews as List<WySport.Models.Review> ?? new List<WySport.Models.Review>();
+
+    var allImages = new List<string> { Model.image_url };
+    if (Model.GalleryImages != null && Model.GalleryImages.Count > 0)
+    {
+        allImages.AddRange(Model.GalleryImages);
+    }
+}
+
+<style>
+    .main-image-container { height: 450px; width: 100%; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; border-radius: 12px; overflow: hidden; }
+    .thumbnail-img { width: 70px; height: 70px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: 0.2s; opacity: 0.6; }
+    .thumbnail-img:hover, .thumbnail-img.active { border-color: #FF8C00; opacity: 1; transform: translateY(-2px); }
+    .color-img-btn { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s ease-in-out; background-color: #fff; }
+    .color-img-btn:hover { border-color: #adb5bd; transform: scale(1.05); }
+    .color-img-btn.active-color { border-color: #FF8C00; box-shadow: 0 4px 8px rgba(255, 140, 0, 0.3); transform: scale(1.05); }
+    #sizeTab .nav-link.active { border-bottom: 3px solid #FF8C00 !important; color: #002D62 !important; background-color: #ffffff; }
+    #sizeTab .nav-link { border-bottom: 3px solid transparent; transition: 0.3s; }
+    #sizeTab .nav-link:hover { background-color: #e9ecef; }
+</style>
+
+<div class="container mt-4 mb-5" style="max-width: 1200px;">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/" class="text-decoration-none" style="color: #002D62;"><i class="bi bi-house-door-fill"></i> Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/Products" class="text-decoration-none" style="color: #002D62;">Cửa hàng</a></li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page" style="max-width: 200px;">@Model.product_name</li>
+        </ol>
+    </nav>
+
+    <div class="row bg-white p-4 p-md-5 rounded-4 shadow-sm">
+        
+        <div class="col-md-5 mb-4 mb-md-0 border-end pe-md-4">
+            <div class="main-image-container mb-3 shadow-sm border">
+                <img src="@Model.image_url" id="mainImageDisplay" class="img-fluid" alt="@Model.product_name" style="max-height: 430px; object-fit: contain;">
+            </div>
+
+            @if (allImages.Count > 1)
+            {
+                <div class="d-flex gap-2 overflow-auto py-2 px-1" style="scrollbar-width: thin;">
+                    @for (int i = 0; i < allImages.Count; i++)
+                    {
+                        <img src="@allImages[i]" class="thumbnail-img shadow-sm @(i == 0 ? "active" : "")" onclick="changeMainImage(this, '@allImages[i]')">
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-md-7 ps-md-4 d-flex flex-column">
+            <div class="mb-3">
+                @if (Model.brand_id != 0 && Model.brand_name != "N/A" && Model.brand_name != "Trống")
+                {
+                    <span class="badge bg-secondary px-3 py-2 me-2 shadow-sm">@Model.brand_name</span>
+                }
+                <span class="badge bg-info text-dark px-3 py-2 shadow-sm">@(string.IsNullOrEmpty(Model.category_name) || Model.category_name == "Trống" ? "Chưa phân loại" : Model.category_name)</span>
+            </div>
+            
+            <h2 class="fw-bold mb-3" style="color: #002D62; line-height: 1.4;">@Model.product_name</h2>
+            
+            <div class="p-3 bg-light rounded-3 mb-4 border border-warning border-opacity-25 d-flex align-items-center flex-wrap">
+                @if (Model.discount_price > 0 && Model.discount_price < Model.base_price)
+                {
+                    <h2 class="fw-bold m-0 me-3" style="color: #FF8C00;">@Model.discount_price.ToString("N0") VNĐ</h2>
+                    <h4 class="text-muted text-decoration-line-through m-0">@Model.base_price.ToString("N0") VNĐ</h4>
+                    <span class="badge bg-danger ms-auto fs-6 shadow-sm px-3 py-2">
+                        GIẢM @Math.Round((1 - (double)Model.discount_price / (double)Model.base_price) * 100)%
+                    </span>
+                }
+                else
+                {
+                    <h2 class="fw-bold m-0" style="color: #FF8C00;">@Model.base_price.ToString("N0") VNĐ</h2>
+                }
+            </div>
+
+            <hr class="mb-4 mt-0 border-secondary border-opacity-25">
+
+            <div class="product-variants mb-4 flex-grow-1">
+                @if (variants.Count > 0)
+                {
+                    <form action="/Cart/AddToCart" method="post" id="addToCartForm">
+                        <input type="hidden" name="product_id" value="@Model.product_id" />
+                        <input type="hidden" name="variant_id" id="selected_variant_id" value="" required />
+                        
+                        <div class="row mb-2 bg-light p-3 rounded-3 mx-0">
+                            @if (colors.Count > 0)
+                            {
+                                <div class="col-12 mb-3">
+                                    <label class="fw-bold mb-2 text-dark">Màu sắc:</label>
+                                    <div class="d-flex flex-wrap gap-2 align-items-center" id="color-options">
+                                        @foreach (var c in colors)
+                                        {
+                                            var vImg = variants.FirstOrDefault(v => v.color == c && !string.IsNullOrEmpty(v.image_url));
+                                            if (vImg != null)
+                                            {
+                                                <img src="@vImg.image_url" class="btn-color color-img-btn shadow-sm" data-color="@c" title="@c" alt="@c" data-bs-toggle="tooltip" data-bs-placement="top" />
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-outline-dark btn-color shadow-sm" data-color="@c">@c</button>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            
+                            @if (sizes.Count > 0)
+                            {
+                                <div class="col-12">
+                                    <label class="fw-bold mb-2 text-dark">Kích cỡ (Size):</label>
+                                    <div class="d-flex flex-wrap gap-2" id="size-options">
+                                        @foreach (var s in sizes)
+                                        {
+                                            <button type="button" class="btn btn-outline-dark btn-size shadow-sm" data-size="@s" style="min-width: 45px;">@s</button>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mb-3 text-end">
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#sizeGuideModal" class="text-decoration-none fw-bold" style="color: #FF8C00; font-size: 0.95rem;">
+                                <i class="bi bi-rulers me-1"></i> Hướng dẫn chọn kích cỡ
+                            </a>
+                        </div>
+
+                        <div class="d-flex align-items-end gap-4 mb-3">
+                            <div>
+                                <label class="fw-bold mb-2 text-dark">Số lượng:</label>
+                                <div class="input-group shadow-sm" style="width: 140px;">
+                                    <button class="btn btn-outline-secondary fw-bold" type="button" onclick="var qty=document.getElementById('qty'); if(qty.value>1) qty.value--;">-</button>
+                                    <input type="number" class="form-control text-center fw-bold text-dark" id="qty" name="quantity" value="1" min="1" readonly>
+                                    <button class="btn btn-outline-secondary fw-bold" type="button" onclick="document.getElementById('qty').value++;">+</button>
+                                </div>
+                            </div>
+                            
+                            <div id="stock-status" class="text-danger fw-bold fst-italic pb-2" style="display: none;"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-lg w-100 fw-bold text-white shadow mt-3 py-3" id="btnAddToCart" disabled
+                                style="background-color: #FF8C00; transition: 0.3s;" onmouseover="this.style.backgroundColor='#e67e00'" onmouseout="this.style.backgroundColor='#FF8C00'">
+                            <i class="bi bi-cart-plus-fill me-2 fs-5"></i> THÊM VÀO GIỎ HÀNG
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-danger fw-bold shadow-sm">
+                        <i class="bi bi-x-circle me-2"></i>Sản phẩm này hiện đang tạm hết hàng.
+                    </div>
+                    <button class="btn btn-secondary btn-lg fw-bold w-100 py-3 shadow-sm" disabled>TẠM HẾT HÀNG</button>
+                }
+            </div>
+            
+            <div class="mt-auto pt-3 border-top text-muted d-flex justify-content-between" style="font-size: 0.85rem; font-weight: 500;">
+                <span><i class="bi bi-truck text-primary me-1 d-block text-center fs-3 mb-1"></i> Giao hàng tận nơi</span>
+                <span><i class="bi bi-arrow-return-left text-primary me-1 d-block text-center fs-3 mb-1"></i> Đổi trả 7 ngày</span>
+                <span><i class="bi bi-shield-check text-primary me-1 d-block text-center fs-3 mb-1"></i> Chính hãng 100%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-white p-4 p-md-5 rounded-4 shadow-sm border-0">
+                <h4 class="fw-bold mb-4" style="color: #002D62;">
+                    <i class="bi bi-card-text text-info me-2"></i> MÔ TẢ SẢN PHẨM
+                </h4>
+                
+                <div class="text-dark" style="line-height: 1.8; text-align: justify; font-size: 1rem;">
+                    @if (string.IsNullOrEmpty(Model.description))
+                    {
+                        <p class="text-muted fst-italic">Chưa có bài viết mô tả chi tiết cho sản phẩm này.</p>
+                    }
+                    else
+                    {
+                        @Html.Raw(Model.description.Replace("\n", "<br/>"))
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-white p-4 p-md-5 rounded-4 shadow-sm border-0">
+                <h4 class="fw-bold mb-4" style="color: #002D62;">
+                    <i class="bi bi-chat-left-text-fill text-warning me-2"></i> ĐÁNH GIÁ TỪ KHÁCH HÀNG
+                </h4>
+
+                @if (ViewBag.HasPurchased == true)
+                {
+                    // Nếu CHƯA đánh giá thì mới hiện Form
+                    if (ViewBag.HasReviewed == false)
+                    {
+                        <div class="card bg-light border-0 shadow-sm rounded-4 p-4 mb-4">
+                            <h5 class="fw-bold mb-3 text-dark">Viết đánh giá của bạn</h5>
+                            <form action="/Products/SubmitReview" method="post">
+                                <input type="hidden" name="product_id" value="@Model.product_id" />
+                                
+                                <div class="mb-3 d-flex align-items-center">
+                                    <label class="fw-bold me-3">Chất lượng sản phẩm:</label>
+                                    <div class="rating-stars" style="color: #ccc; cursor: pointer; font-size: 1.5rem;">
+                                        <i class="bi bi-star-fill star-item" data-value="1"></i>
+                                        <i class="bi bi-star-fill star-item" data-value="2"></i>
+                                        <i class="bi bi-star-fill star-item" data-value="3"></i>
+                                        <i class="bi bi-star-fill star-item" data-value="4"></i>
+                                        <i class="bi bi-star-fill star-item" data-value="5"></i>
+                                    </div>
+                                    <input type="hidden" name="rating" id="ratingInput" value="5" />
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <textarea class="form-control" name="comment" rows="3" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm này nhé..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-warning fw-bold text-white px-4 py-2" style="background-color: #FF8C00;">
+                                    Gửi đánh giá <i class="bi bi-send ms-1"></i>
+                                </button>
+                            </form>
+                        </div>
+                    }
+                    // Nếu ĐÃ đánh giá rồi thì không hiện gì cả (bốc hơi hoàn toàn theo ý bạn)
+                }
+                else
+                {
+                    <div class="alert bg-light border border-secondary border-opacity-10 text-center text-muted mb-4 rounded-4">
+                        <i class="bi bi-info-circle me-1"></i> Chỉ khách hàng đã mua sản phẩm này mới có thể viết đánh giá.
+                    </div>
+                }
+
+                @if (listReviews.Count > 0)
+                {
+                    double avgRating = listReviews.Average(r => r.rating);
+                    
+                    <div class="d-flex align-items-center mb-4 p-4 bg-light rounded-4 border border-secondary border-opacity-10">
+                        <div class="me-4 text-center border-end pe-4">
+                            <h1 class="fw-bold mb-0" style="color: #FF8C00; font-size: 3.5rem;">@avgRating.ToString("0.0")</h1>
+                            <div class="text-warning fs-5">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= Math.Round(avgRating) ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1 text-dark">Sản phẩm này có @listReviews.Count đánh giá</h5>
+                            <p class="text-muted mb-0">Những đánh giá dưới đây là từ khách hàng đã mua sản phẩm.</p>
+                        </div>
+                    </div>
+
+                    <div class="list-group list-group-flush mt-3">
+                        @foreach (var review in listReviews)
+                        {
+                            <div class="list-group-item px-0 py-4 border-bottom">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold mb-0 text-dark">
+                                        <i class="bi bi-person-circle text-secondary me-2 fs-5"></i> @review.customer_name
+                                    </h6>
+                                    <small class="text-muted"><i class="bi bi-clock me-1"></i> @review.created_at.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                                
+                                <div class="mb-3 ps-4 ms-2 text-warning" style="font-size: 0.9rem;">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi @(i <= review.rating ? "bi-star-fill" : "bi-star")"></i>
+                                    }
+                                </div>
+                                
+                                <p class="mb-0 ps-4 ms-2 text-dark" style="font-size: 15px; line-height: 1.6;">@review.comment</p>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 bg-light rounded-4 mt-3 border border-secondary border-opacity-10">
+                        <i class="bi bi-chat-square-dots text-secondary opacity-50" style="font-size: 3.5rem;"></i>
+                        <h5 class="text-dark fw-bold mt-3">Chưa có đánh giá nào</h5>
+                        <p class="text-muted mb-0">Chưa có khách hàng nào để lại đánh giá cho sản phẩm này.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="sizeGuideModal" tabindex="-1" aria-labelledby="sizeGuideLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header text-white" style="background-color: #002D62;">
+                <h5 class="modal-title fw-bold" id="sizeGuideLabel"><i class="bi bi-rulers me-2 text-warning"></i>BẢNG HƯỚNG DẪN CHỌN KÍCH CỠ</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <ul class="nav nav-tabs nav-fill bg-light border-bottom-0" id="sizeTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold text-dark rounded-0 py-3" id="shoes-tab" data-bs-toggle="tab" data-bs-target="#shoes-size" type="button" role="tab" aria-selected="true">
+                            <i class="bi bi-8-square me-1"></i> BẢNG SIZE GIÀY
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold text-dark rounded-0 py-3" id="clothes-tab" data-bs-toggle="tab" data-bs-target="#clothes-size" type="button" role="tab" aria-selected="false">
+                            <i class="bi bi-person-standing me-1"></i> BẢNG SIZE QUẦN ÁO
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold text-dark rounded-0 py-3" id="gloves-tab" data-bs-toggle="tab" data-bs-target="#gloves-size" type="button" role="tab" aria-selected="false">
+                            <i class="bi bi-shield-fill-check me-1"></i> BẢNG SIZE GĂNG TAY
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content p-4" id="sizeTabContent">
+                    <div class="tab-pane fade show active" id="shoes-size" role="tabpanel" aria-labelledby="shoes-tab">
+                        <p class="text-muted small text-center mb-3">Đo chiều dài từ gót chân đến ngón chân dài nhất để chọn size chính xác.</p>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover text-center align-middle">
+                                <thead style="background-color: #f8f9fa;"><tr><th class="text-primary">Size Giày (EU)</th><th>Chiều dài chân (cm)</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="fw-bold">39</td><td>24.5 cm</td></tr>
+                                    <tr><td class="fw-bold">40</td><td>25.0 cm</td></tr>
+                                    <tr><td class="fw-bold">41</td><td>25.5 cm</td></tr>
+                                    <tr><td class="fw-bold">42</td><td>26.0 cm</td></tr>
+                                    <tr><td class="fw-bold">43</td><td>26.5 cm</td></tr>
+                                    <tr><td class="fw-bold">44</td><td>27.0 cm</td></tr>
+                                    <tr><td class="fw-bold">45</td><td>27.5 cm</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="clothes-size" role="tabpanel" aria-labelledby="clothes-tab">
+                        <p class="text-muted small text-center mb-3">Dựa vào chiều cao và cân nặng để lựa chọn size phù hợp nhất với cơ thể bạn.</p>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover text-center align-middle">
+                                <thead style="background-color: #f8f9fa;"><tr><th class="text-primary">Size Áo/Quần</th><th>Chiều cao (cm)</th><th>Cân nặng (kg)</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="fw-bold">XS</td><td>Dưới 160 cm</td><td>Dưới 50 kg</td></tr>
+                                    <tr><td class="fw-bold">S</td><td>160 - 165 cm</td><td>50 - 55 kg</td></tr>
+                                    <tr><td class="fw-bold">M</td><td>165 - 170 cm</td><td>55 - 65 kg</td></tr>
+                                    <tr><td class="fw-bold">L</td><td>170 - 175 cm</td><td>65 - 75 kg</td></tr>
+                                    <tr><td class="fw-bold">XL</td><td>175 - 180 cm</td><td>75 - 85 kg</td></tr>
+                                    <tr><td class="fw-bold text-danger">2XL</td><td>Trên 180 cm</td><td>Trên 85 kg</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="gloves-size" role="tabpanel" aria-labelledby="gloves-tab">
+                        <p class="text-muted small text-center mb-3">Đo chiều dài từ ngấn cổ tay đến chóp ngón tay giữa để chọn size găng chuẩn nhất.</p>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover text-center align-middle">
+                                <thead style="background-color: #f8f9fa;"><tr><th class="text-primary">Size Găng</th><th>Chiều dài bàn tay (cm)</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="fw-bold">6</td><td>15.0 - 16.0 cm</td></tr>
+                                    <tr><td class="fw-bold">7</td><td>16.0 - 17.0 cm</td></tr>
+                                    <tr><td class="fw-bold">8</td><td>17.0 - 18.0 cm</td></tr>
+                                    <tr><td class="fw-bold">9</td><td>18.0 - 19.0 cm</td></tr>
+                                    <tr><td class="fw-bold">10</td><td>19.0 - 20.0 cm</td></tr>
+                                    <tr><td class="fw-bold">11</td><td>Trên 20.0 cm</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Đóng cửa sổ</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["ReviewSuccess"] != null)
+{
+    <div class="modal fade" id="reviewSuccessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-0 text-white text-center d-block position-relative" style="background-color: #FF8C00;">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <i class="bi bi-balloon-heart-fill d-block mt-2 mb-2" style="font-size: 3.5rem;"></i>
+                    <h3 class="modal-title fw-bold">CẢM ƠN BẠN!</h3>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="fs-5 text-dark fw-bold mb-2">@TempData["ReviewSuccess"]</p>
+                    <p class="text-muted mb-0">Đánh giá của bạn đã được ghi nhận và sẽ giúp WySport ngày càng hoàn thiện hơn.</p>
+                    <button type="button" class="btn btn-outline-dark mt-4 px-4 fw-bold" data-bs-dismiss="modal">Tuyệt vời</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+        function changeMainImage(element, newSrc) {
+            document.getElementById('mainImageDisplay').src = newSrc;
+            
+            document.querySelectorAll('.thumbnail-img').forEach(img => img.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        var variantList = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Variants ?? new List<WySport.Models.ProductVariant>()));
+        
+        var requireColor = @(colors.Count > 0 ? "true" : "false");
+        var requireSize = @(sizes.Count > 0 ? "true" : "false");
+
+        var selectedColor = "";
+        var selectedSize = "";
+
+        document.querySelectorAll('.btn-color').forEach(btn => {
+            btn.addEventListener('click', function() {
+                
+                document.querySelectorAll('.btn-color').forEach(b => {
+                    b.classList.remove('btn-dark', 'text-white', 'active-color');
+                });
+                
+                if (this.tagName === 'IMG') {
+                    this.classList.add('active-color');
+                } else {
+                    this.classList.add('btn-dark', 'text-white');
+                }
+
+                selectedColor = this.getAttribute('data-color');
+                
+                var colorVariant = variantList.find(v => v.color === selectedColor && v.image_url);
+                if (colorVariant) {
+                    document.getElementById('mainImageDisplay').src = colorVariant.image_url;
+                    document.querySelectorAll('.thumbnail-img').forEach(img => img.classList.remove('active'));
+                }
+
+                checkVariant();
+            });
+        });
+
+        document.querySelectorAll('.btn-size').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.btn-size').forEach(b => b.classList.remove('btn-dark', 'text-white'));
+                this.classList.add('btn-dark', 'text-white');
+                selectedSize = this.getAttribute('data-size');
+                checkVariant();
+            });
+        });
+
+        function checkVariant() {
+            var stockStatus = document.getElementById('stock-status');
+            var btnAdd = document.getElementById('btnAddToCart');
+            var hiddenVariantId = document.getElementById('selected_variant_id');
+
+            if ((requireColor && !selectedColor) || (requireSize && !selectedSize)) {
+                stockStatus.style.display = "block";
+                stockStatus.innerText = "Vui lòng chọn đầy đủ phân loại.";
+                stockStatus.className = "text-warning fw-bold mb-0 pb-2";
+                btnAdd.disabled = true;
+                return;
+            }
+
+            var matchedVariant = variantList.find(function(v) {
+                var matchColor = requireColor ? v.color === selectedColor : (!v.color || v.color.trim() === "");
+                var matchSize = requireSize ? v.size === selectedSize : (!v.size || v.size.trim() === "");
+                return matchColor && matchSize;
+            });
+
+            if (matchedVariant) {
+                stockStatus.style.display = "block";
+                stockStatus.innerText = "Kho: " + matchedVariant.stock_quantity;
+                stockStatus.className = "text-success fw-bold mb-0 pb-2";
+                
+                hiddenVariantId.value = matchedVariant.variant_id;
+                btnAdd.disabled = false;
+            } else {
+                stockStatus.style.display = "block";
+                stockStatus.innerText = "Hết hàng phân loại này.";
+                stockStatus.className = "text-danger fw-bold mb-0 pb-2";
+                hiddenVariantId.value = "";
+                btnAdd.disabled = true;
+            }
+        }
+
+        checkVariant();
+
+        // --- HIỆU ỨNG CHẤM SAO ĐÁNH GIÁ ---
+        const stars = document.querySelectorAll('.star-item');
+        const ratingInput = document.getElementById('ratingInput');
+        
+        if (stars.length > 0) {
+            stars.forEach(star => star.style.color = '#FF8C00');
+
+            stars.forEach((star, index) => {
+                star.addEventListener('mouseover', () => {
+                    stars.forEach((s, i) => {
+                        s.style.color = i <= index ? '#FF8C00' : '#ccc';
+                    });
+                });
+                
+                star.addEventListener('click', () => {
+                    ratingInput.value = index + 1;
+                    stars.forEach((s, i) => {
+                        s.style.color = i <= index ? '#FF8C00' : '#ccc';
+                    });
+                });
+            });
+        }
+
+        // Tự động bật Modal cảm ơn nếu có biến ReviewSuccess
+        @if (TempData["ReviewSuccess"] != null)
+        {
+            <text>
+            document.addEventListener("DOMContentLoaded", function () {
+                var reviewModal = new bootstrap.Modal(document.getElementById('reviewSuccessModal'));
+                reviewModal.show();
+            });
+            </text>
+        }
+    </script>
+}

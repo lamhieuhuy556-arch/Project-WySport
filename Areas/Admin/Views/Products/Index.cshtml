@@ -1,0 +1,101 @@
+﻿@model List<WySport.Models.Product>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Sản phẩm";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold m-0"><i class="bi bi-box-seam me-2 text-primary"></i>QUẢN LÝ SẢN PHẨM</h3>
+    <a href="/Admin/Products/Create" class="btn btn-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Sản Phẩm
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success fw-bold"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-borderless mb-0 align-middle">
+                <thead class="table-light border-bottom">
+                    <tr>
+                        <th class="ps-4 py-3" style="width: 8%;">ID</th>
+                        <th class="py-3" style="width: 12%;">Hình ảnh</th>
+                        <th class="py-3" style="width: 25%;">Tên Sản Phẩm</th>
+                        <th class="py-3" style="width: 12%;">Danh Mục</th>
+                        <th class="py-3" style="width: 10%;">Thương Hiệu</th>
+                        <th class="py-3" style="width: 13%;">Giá Bán</th>
+                        <th class="text-center py-3" style="width: 20%;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="border-bottom">
+                                <td class="ps-4 fw-bold text-secondary">#@item.product_id</td>
+                                
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.image_url))
+                                    {
+                                        <img src="@item.image_url" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />
+                                    }
+                                    else
+                                    {
+                                        <div style="width: 50px; height: 50px; background-color: #eee; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    }
+                                </td>
+
+                                <td class="fw-bold text-dark">@item.product_name</td>
+                                
+                                <td>
+                                    <span class="badge bg-info text-dark">@(string.IsNullOrEmpty(item.category_name) || item.category_name == "Trống" ? "Chưa phân loại" : item.category_name)</span>
+                                </td>
+                                
+                                <td>
+                                    @if (item.brand_id != 0 && !string.IsNullOrEmpty(item.brand_name) && item.brand_name.ToLower() != "n/a" && item.brand_name.ToLower() != "trống")
+                                    {
+                                        <span class="badge bg-secondary">@item.brand_name</span>
+                                    }
+                                </td>
+                                
+                                <td class="text-danger fw-bold">@item.base_price.ToString("N0") ₫</td>
+                                
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a href="/Admin/Products/Variants/@item.product_id" class="btn btn-sm btn-outline-info fw-bold shadow-sm" title="Quản lý Size & Màu sắc">
+                                            <i class="bi bi-tags"></i> Phân loại
+                                        </a>
+                                        
+                                        <a href="/Admin/Products/Edit/@item.product_id" class="btn btn-sm btn-outline-warning shadow-sm" title="Sửa thông tin">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                        
+                                        <a href="/Admin/Products/Delete/@item.product_id" class="btn btn-sm btn-outline-danger shadow-sm" onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn sản phẩm này?');" title="Xóa">
+                                            <i class="bi bi-trash3"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inboxes fs-1 d-block mb-2"></i>
+                                Chưa có sản phẩm nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

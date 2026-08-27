@@ -1,0 +1,57 @@
+﻿@model List<WySport.Models.Category>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Danh mục";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+    <h3 class="fw-bold m-0"><i class="bi bi-tags-fill me-2 text-primary"></i>QUẢN LÝ DANH MỤC</h3>
+    <a href="/Admin/Categories/Create" class="btn btn-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Thêm Danh Mục
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover table-borderless mb-0 align-middle">
+            <thead class="table-light border-bottom">
+                <tr>
+                    <th class="ps-4 py-3" style="width: 10%;">ID</th>
+                    <th class="py-3" style="width: 30%;">Tên Danh Mục</th>
+                    <th class="py-3" style="width: 40%;">Mô tả</th>
+                    <th class="text-center py-3" style="width: 20%;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr class="border-bottom">
+                            <td class="ps-4 fw-bold text-secondary">#@item.category_id</td>
+                            <td class="fw-bold text-dark">@item.category_name</td>
+                            <td class="text-muted">@(string.IsNullOrEmpty(item.description) ? "Không có mô tả" : item.description)</td>
+                            <td class="text-center">
+                                <a href="/Admin/Categories/Edit/@item.category_id" class="btn btn-sm btn-outline-warning me-1" title="Sửa"><i class="bi bi-pencil-square"></i></a>
+                                <a href="/Admin/Categories/Delete/@item.category_id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này không?');" title="Xóa"><i class="bi bi-trash3"></i></a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="bi bi-inboxes fs-1 d-block mb-2"></i>
+                            Chưa có danh mục nào trong hệ thống.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

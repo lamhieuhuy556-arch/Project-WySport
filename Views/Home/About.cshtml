@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "Về Chúng Tôi - WySport";
+}
+
+<div class="bg-dark text-white text-center py-5 mb-5" style="background: linear-gradient(rgba(0, 45, 98, 0.7), rgba(0, 45, 98, 0.8)), url('@Url.Content("~/images/banner-shop.jpg")'); background-size: cover; background-position: center;">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-3 text-uppercase" style="color: #FF8C00;">WySport Zone</h1>
+        <p class="lead fs-4">Khơi dậy ý chí - Bứt phá giới hạn cùng đam mê thể thao</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row align-items-center mb-5 pb-4 border-bottom">
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <h2 class="fw-bold mb-4" style="color: #002D62;">Câu chuyện của WySport</h2>
+            <p class="fs-5 text-dark text-justify" style="line-height: 1.8;">
+                Ra đời từ tình yêu mãnh liệt với thể thao, <strong>WySport</strong> mang trong mình sứ mệnh trở thành người bạn đồng hành đáng tin cậy của hàng triệu người yêu vận động tại Việt Nam. 
+            </p>
+            <p class="fs-5 text-dark text-justify" style="line-height: 1.8;">
+                Chữ <strong>"Wy"</strong> trong tên gọi của chúng tôi đại diện cho <strong>Will (Ý chí)</strong> và <strong>Youth (Tuổi trẻ)</strong>. Dù bạn là vận động viên chuyên nghiệp hay người chơi phong trào, chúng tôi tin rằng tinh thần thể thao rực lửa luôn cháy trong bạn.
+            </p>
+            <p class="fs-5 text-dark text-justify" style="line-height: 1.8;">
+                <strong>Mục tiêu của shop:</strong> Không chỉ dừng lại ở việc bán hàng, WySport hướng tới việc mang đến những "vũ khí" đắc lực nhất, giúp bạn tự tin sải bước, tỏa sáng trên mọi mặt sân và vượt qua giới hạn của chính mình.
+            </p>
+        </div>
+        <div class="col-lg-6 text-center">
+            <img src="@Url.Content("~/images/hinh-cua-hang.jpg")" alt="Cửa hàng WySport" class="img-fluid rounded-4 shadow-lg" style="object-fit: cover; max-height: 400px; width: 100%;">
+        </div>
+    </div>
+
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-4" style="color: #002D62;">Sản Phẩm Chủ Lực</h2>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4 hover-effect">
+                    <div class="card-body">
+                        <i class="bi bi-dribbble fs-1 mb-3 d-block" style="color: #FF8C00;"></i>
+                        <h4 class="fw-bold mb-3">Bóng Đá</h4>
+                        <p class="text-muted small">Áo đấu CLB, giày đinh bám sân và phụ kiện thi đấu chuyên nghiệp.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4 hover-effect">
+                    <div class="card-body">
+                        <i class="bi bi-circle-fill fs-1 mb-3 d-block" style="color: #FF8C00;"></i>
+                        <h4 class="fw-bold mb-3">Bóng Rổ</h4>
+                        <p class="text-muted small">Giày trợ lực nhảy cao, đồ tập thoáng mát và bóng tiêu chuẩn thi đấu.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 text-center p-4 hover-effect">
+                    <div class="card-body">
+                        <i class="bi bi-brightness-high-fill fs-1 mb-3 d-block" style="color: #FF8C00;"></i>
+                        <h4 class="fw-bold mb-3">Cầu Lông</h4>
+                        <p class="text-muted small">Vợt Yonex/Victor chính hãng, giày chống lật và cầu lông bền bỉ.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-light p-5 rounded-4 shadow-sm mb-5">
+        <h2 class="fw-bold text-center mb-5" style="color: #002D62;">Lời Cam Kết Từ WySport</h2>
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+                <h6 class="fw-bold">Chính Hãng 100%</h6>
+            </div>
+            <div class="col-6 col-md-3">
+                <i class="bi bi-arrow-repeat display-4 text-primary mb-3"></i>
+                <h6 class="fw-bold">Đổi Trả 7 Ngày</h6>
+            </div>
+            <div class="col-6 col-md-3">
+                <i class="bi bi-tools display-4 text-warning mb-3"></i>
+                <h6 class="fw-bold">Bảo Hành Uy Tín</h6>
+            </div>
+            <div class="col-6 col-md-3">
+                <i class="bi bi-headset display-4 text-danger mb-3"></i>
+                <h6 class="fw-bold">Tư Vấn Tận Tâm</h6>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-effect { transition: 0.3s; }
+    .hover-effect:hover { transform: translateY(-10px); box-shadow: 0 1rem 3rem rgba(0,0,0,.1)!important; }
+</style>

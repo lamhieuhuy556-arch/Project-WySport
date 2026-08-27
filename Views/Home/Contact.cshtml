@@ -1,0 +1,136 @@
+﻿@{
+    ViewData["Title"] = "Liên Hệ - WySport";
+}
+
+<div class="text-white text-center py-5 position-relative" style="background: linear-gradient(135deg, #002D62 0%, #0a0f18 100%);">
+    <div class="container py-4 position-relative" style="z-index: 2;">
+        <img src="~/images/logo.png" alt="WySport Logo" class="mb-3" style="height: 110px; object-fit: contain; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.5));">
+        
+        <h1 class="display-4 fw-bold mb-3 text-uppercase" style="color: #FF8C00;">Liên Hệ WySport</h1>
+        <p class="lead fs-5 text-light">Chúng tôi luôn ở đây để lắng nghe và hỗ trợ đam mê của bạn</p>
+    </div>
+</div>
+
+<div class="py-5" style="background-color: #0a0f18;">
+    <div class="container my-4">
+        <div class="row g-0 rounded-4 overflow-hidden shadow-lg" style="background-color: #121926; border: 1px solid #2a3441;">
+            
+            <div class="col-lg-5 p-5 text-white position-relative" style="border-right: 1px solid #2a3441;">
+                <h3 class="fw-bold mb-5 text-center text-white">Liên hệ chúng tôi</h3>
+                
+                <div class="row g-4 text-center">
+                    <div class="col-6 mb-4">
+                        <div class="contact-icon-box mx-auto mb-3">
+                            <i class="bi bi-geo-alt fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2 text-white">Địa chỉ</h5>
+                        <p class="small mb-0" style="color: #ffffff !important; letter-spacing: 0.5px;">Đường 30/4, P. Hưng Lợi<br />Q. Ninh Kiều, TP. Cần Thơ</p>
+                    </div>
+                    
+                    <div class="col-6 mb-4">
+                        <div class="contact-icon-box mx-auto mb-3">
+                            <i class="bi bi-headset fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2 text-white">Điện thoại</h5>
+                        <p class="small mb-0" style="color: #ffffff !important; letter-spacing: 0.5px;">0909.123.456<br />0909.654.321</p>
+                    </div>
+                    
+                    <div class="col-6">
+                        <div class="contact-icon-box mx-auto mb-3">
+                            <i class="bi bi-envelope-paper fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2 text-white">Email</h5>
+                        <p class="small mb-0" style="color: #ffffff !important; letter-spacing: 0.5px;">admin@wysport.com</p>
+                    </div>
+                    
+                    <div class="col-6">
+                        <div class="contact-icon-box mx-auto mb-3">
+                            <i class="bi bi-clock-history fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2 text-white">Giờ làm việc</h5>
+                        <p class="small mb-0" style="color: #ffffff !important; letter-spacing: 0.5px;">Thứ 2 - Chủ Nhật<br />08:00 - 21:30</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7 p-5">
+                <h3 class="fw-bold mb-4 text-center text-white">Gửi yêu cầu tới WySport</h3>
+                
+                <form>
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <input type="text" class="form-control dark-input" placeholder="Họ và tên *" required>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="tel" class="form-control dark-input" placeholder="Số điện thoại *" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <input type="email" class="form-control dark-input" placeholder="Địa chỉ Email (Không bắt buộc)">
+                    </div>
+
+                    <div class="mb-5">
+                        <textarea class="form-control dark-input" rows="5" placeholder="Lời nhắn của bạn..." required></textarea>
+                    </div>
+
+                    <button type="button" class="btn w-100 fw-bold py-3 btn-send" onclick="alert('Cảm ơn bạn! Yêu cầu của bạn đã được gửi đến WySport.')">
+                        <i class="bi bi-send me-2"></i> Gửi liên hệ
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Chỉnh màu icon */
+    .contact-icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: rgba(255, 140, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FF8C00;
+        transition: 0.3s;
+    }
+    .contact-icon-box:hover {
+        background-color: #FF8C00;
+        color: white;
+        transform: translateY(-5px);
+    }
+
+    /* Style cho ô nhập liệu trên nền tối */
+    .dark-input {
+        background-color: rgba(255, 255, 255, 0.05) !important; 
+        border: 1px solid #495057 !important; 
+        color: #ffffff !important; 
+        padding: 12px 20px;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+    .dark-input::placeholder {
+        color: #adb5bd !important; 
+        opacity: 1; 
+    }
+    .dark-input:focus {
+        border-color: #FF8C00 !important;
+        box-shadow: 0 0 0 0.25rem rgba(255, 140, 0, 0.25) !important;
+        background-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Style cho nút Gửi */
+    .btn-send {
+        background-color: #007bff; 
+        color: white;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+    .btn-send:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+</style>

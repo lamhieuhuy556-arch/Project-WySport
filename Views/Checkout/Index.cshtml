@@ -1,0 +1,189 @@
+﻿@using WySport.Models
+@using Microsoft.AspNetCore.Http
+@model List<CartItem>
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    // Thuật toán tính tiền
+    decimal subTotal = Model.Sum(x => x.Total);
+    int discountPercent = ViewBag.DiscountPercent ?? 0;
+    decimal discountAmount = subTotal * discountPercent / 100m;
+    decimal finalTotal = subTotal - discountAmount;
+
+    // LẤY ID NGƯỜI DÙNG ĐỂ TẠO BẢN NHÁP RIÊNG BIỆT CHO TỪNG NGƯỜI
+    string currentUserId = Context.Session.GetString("UserId") ?? "guest";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 1200px;">
+    <h3 class="fw-bold mb-4" style="color: #002D62;">
+        <i class="bi bi-credit-card-2-front text-warning me-2"></i>THANH TOÁN ĐƠN HÀNG
+    </h3>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <div class="bg-white p-4 rounded-3 shadow-sm mb-4">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">THÔNG TIN GIAO HÀNG</h5>
+                
+                <form action="/Checkout/PlaceOrder" method="post" id="checkoutForm" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ và Tên người nhận <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="customer_name" id="customer_name" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="phone" id="phone" placeholder="VD: 0987654321" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" name="email" id="email" placeholder="Để nhận hóa đơn">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ giao hàng chi tiết <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="address" id="address" rows="3" placeholder="Số nhà, Tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố..." required></textarea>
+                    </div>
+
+                    <h5 class="fw-bold mt-4 mb-3 border-bottom pb-2">PHƯƠNG THỨC THANH TOÁN</h5>
+                    
+                    <div class="border p-3 rounded mb-2 bg-light d-flex align-items-center">
+                        <input class="form-check-input m-0 me-3 shadow-none" type="radio" name="payment_method" id="payCOD" value="COD" checked style="width: 1.25em; height: 1.25em; cursor: pointer;">
+                        <label class="form-check-label fw-semibold w-100 mb-0 d-flex align-items-center" style="cursor: pointer;" for="payCOD">
+                            <i class="bi bi-cash-stack text-success me-2 fs-5"></i> Thanh toán khi nhận hàng (COD)
+                        </label>
+                    </div>
+                    
+                    <div class="border p-3 rounded bg-light d-flex align-items-center">
+                        <input class="form-check-input m-0 me-3 shadow-none" type="radio" name="payment_method" id="payBank" value="Chuyển khoản" style="width: 1.25em; height: 1.25em; cursor: pointer;">
+                        <label class="form-check-label fw-semibold w-100 mb-0 d-flex align-items-center" style="cursor: pointer;" for="payBank">
+                            <i class="bi bi-bank text-primary me-2 fs-5"></i> Chuyển khoản ngân hàng (VNPAY / Momo)
+                        </label>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="bg-white p-4 rounded-3 shadow-sm mb-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-ticket-perforated-fill text-warning me-2"></i>MÃ GIẢM GIÁ / VOUCHER</h6>
+                <form action="/Checkout/ApplyVoucher" method="post" class="d-flex">
+                    <input type="text" name="voucherCode" class="form-control text-uppercase" placeholder="Nhập mã (VD: WYSPORT10)" value="@ViewBag.VoucherCode">
+                    <button type="submit" class="btn btn-dark ms-2 fw-bold" style="white-space: nowrap;">ÁP DỤNG</button>
+                </form>
+            </div>
+
+            <div class="bg-white p-4 rounded-3 shadow-sm sticky-top" style="top: 20px;">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">ĐƠN HÀNG CỦA BẠN</h5>
+                
+                <div class="d-flex justify-content-between mb-3 fw-bold text-muted">
+                    <span>Sản phẩm</span>
+                    <span>Thành tiền</span>
+                </div>
+
+                <div class="border-bottom pb-3 mb-3" style="max-height: 250px; overflow-y: auto;">
+                    @foreach (var item in Model)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center" style="max-width: 70%;">
+                                <span class="badge bg-secondary me-2">x@(item.quantity)</span>
+                                <span class="text-truncate text-muted" style="font-size: 0.95rem;">@item.product_name</span>
+                            </div>
+                            <span class="fw-semibold" style="font-size: 0.95rem;">@item.Total.ToString("N0")đ</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between mb-2 text-muted">
+                    <span>Tạm tính:</span>
+                    <span class="fw-bold">@subTotal.ToString("N0")đ</span>
+                </div>
+
+                @if (discountAmount > 0)
+                {
+                    <div class="d-flex justify-content-between mb-2 text-success fw-bold">
+                        <span>Giảm giá (@ViewBag.DiscountPercent%):</span>
+                        <span>-@discountAmount.ToString("N0")đ</span>
+                    </div>
+                }
+
+                <div class="d-flex justify-content-between mb-3 text-muted border-bottom pb-3">
+                    <span>Phí vận chuyển:</span>
+                    <span>Miễn phí</span>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fs-5 fw-bold text-dark">TỔNG CỘNG:</span>
+                    <span class="fs-4 fw-bold text-danger">@finalTotal.ToString("N0")đ</span>
+                </div>
+
+                <button type="button" class="btn w-100 fw-bold text-white py-3 shadow-sm"
+                        style="background-color: #FF8C00; font-size: 1.1rem;"
+                        onclick="clearDraftAndSubmit();">
+                    ĐẶT HÀNG NGAY <i class="bi bi-check2-circle ms-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const fields = ['customer_name', 'phone', 'email', 'address'];
+        const draftPrefix = 'temp_draft_@currentUserId' + '_';
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // 1. Khôi phục dữ liệu
+            fields.forEach(field => {
+                const savedValue = sessionStorage.getItem(draftPrefix + field);
+                const input = document.getElementsByName(field)[0];
+                if (savedValue && input) {
+                    if(!input.value) {
+                         input.value = savedValue;
+                    }
+                }
+            });
+
+            // 2. Lắng nghe gõ phím để lưu nháp
+            fields.forEach(field => {
+                const input = document.getElementsByName(field)[0];
+                if (input) {
+                    input.addEventListener('input', function() {
+                        sessionStorage.setItem(draftPrefix + field, this.value);
+                    });
+                }
+            });
+        });
+
+        // 3. ĐÃ NÂNG CẤP: BẬT LỚP BẢO VỆ ÉP NHẬP ĐẦY ĐỦ THÔNG TIN
+        function clearDraftAndSubmit() {
+            const form = document.getElementById('checkoutForm');
+            
+            // Lệnh checkValidity() sẽ gọi các thuộc tính 'required' của HTML dậy để làm việc
+            if (!form.checkValidity()) {
+                // Nếu form chưa điền đủ, bung thông báo đỏ của trình duyệt ra chặn khách lại
+                form.reportValidity();
+                return; // Dừng hàm lại, không chạy tiếp lệnh gửi đi
+            }
+
+            // Nếu điền đủ hết rồi thì mới dọn dẹp kho lưu trữ
+            fields.forEach(field => sessionStorage.removeItem(draftPrefix + field));
+            
+            // Và tự động gửi hóa đơn đi
+            form.submit();
+        }
+    </script>
+}

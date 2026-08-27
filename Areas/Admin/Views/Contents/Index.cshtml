@@ -1,0 +1,82 @@
+﻿@model List<WySport.Models.Article>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Bài viết";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-journal-text me-2 text-primary"></i>QUẢN LÝ TIN TỨC / BÀI VIẾT</h3>
+        <a href="/Admin/Contents/Create" class="btn btn-primary fw-bold shadow-sm">
+            <i class="bi bi-pencil-square me-1"></i> Viết bài mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold shadow-sm"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover table-borderless mb-0 align-middle">
+                <thead class="table-light border-bottom">
+                    <tr>
+                        <th class="ps-4 py-3" style="width: 100px;">Ảnh bìa</th>
+                        <th class="py-3">Tiêu đề bài viết</th>
+                        <th class="py-3">Ngày đăng</th>
+                        <th class="text-center py-3">Trạng thái</th>
+                        <th class="text-center py-3">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="border-bottom">
+                                <td class="ps-4">
+                                    <img src="@item.image_url" alt="Ảnh" class="img-thumbnail" style="width: 80px; height: 60px; object-fit: cover;" onerror="this.src='https://placehold.co/80x60?text=No+Image'" />
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark text-truncate" style="max-width: 350px;">@item.title</div>
+                                </td>
+                                <td>@item.created_at.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">
+                                    @if (item.is_active)
+                                    {
+                                        <span class="badge bg-success px-2 py-1"><i class="bi bi-eye-fill me-1"></i>Đang hiện</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary px-2 py-1"><i class="bi bi-eye-slash-fill me-1"></i>Đang ẩn</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a href="/Admin/Contents/ToggleStatus?id=@item.article_id&currentStatus=@item.is_active"
+                                           class="btn btn-sm @(item.is_active ? "btn-outline-secondary" : "btn-outline-success") me-1"
+                                           title="@(item.is_active ? "Ẩn bài" : "Hiện bài")">
+                                        <i class="bi @(item.is_active ? "bi-eye-slash" : "bi-eye")"></i>
+                                    </a>
+
+                                    <a href="/Admin/Contents/Edit/@item.article_id" class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    
+                                    <a href="/Admin/Contents/Delete/@item.article_id" class="btn btn-sm btn-outline-danger" title="Xóa"
+                                           onclick="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn bài viết này không?');">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="text-center py-5 text-muted">Chưa có bài viết nào.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

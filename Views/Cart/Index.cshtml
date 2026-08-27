@@ -1,0 +1,269 @@
+﻿@using WySport.Models
+@model List<CartItem>
+@{
+    ViewData["Title"] = "Giỏ Hàng Của Bạn";
+}
+
+<div class="container mt-4 mb-5" style="max-width: 1200px;">
+    <h3 class="fw-bold mb-4" style="color: #002D62;"><i class="bi bi-cart3 text-warning me-2"></i>GIỎ HÀNG CỦA BẠN</h3>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <div class="text-center py-5 bg-white rounded-3 shadow-sm">
+            <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+            <h4 class="mt-3 text-muted">Giỏ hàng của bạn đang trống</h4>
+            <a href="/Products" class="btn btn-warning fw-bold mt-3 px-4 py-2 text-white" style="background-color: #FF8C00; border: none;">
+                <i class="bi bi-arrow-left me-2"></i> TIẾP TỤC MUA SẮM
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4 py-3" style="width: 40px;">
+                                            <input class="form-check-input fs-5" type="checkbox" id="checkAll" checked>
+                                        </th>
+                                        <th class="py-3">Sản phẩm</th>
+                                        <th class="py-3 text-center">Đơn giá</th>
+                                        <th class="py-3 text-center" style="width: 140px;">Số lượng</th>
+                                        <th class="py-3 text-center">Thành tiền</th>
+                                        <th class="py-3 text-center"><i class="bi bi-trash3 text-muted"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr class="cart-item-row" data-price="@item.price" data-id="@item.variant_id">
+                                            <td class="ps-4">
+                                                <input class="form-check-input item-check fs-5" type="checkbox" name="selectedItems" value="@item.variant_id" checked>
+                                            </td>
+                                            <td class="py-3">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@item.image_url" alt="@item.product_name" class="rounded me-3 border" style="width: 60px; height: 60px; object-fit: cover;">
+                                                    <div>
+                                                        <a href="/Products/Details/@item.product_id" class="text-decoration-none text-dark fw-bold d-block">@item.product_name</a>
+                                                        
+                                                        <div class="mt-1">
+                                                            <div class="d-inline-flex align-items-center p-1 px-2 border rounded shadow-sm bg-light text-muted"
+                                                                 style="cursor: pointer; font-size: 0.85rem;"
+                                                                 data-bs-toggle="modal" data-bs-target="#changeVariantModal-@item.variant_id">
+                                                                
+                                                                <span class="me-2">Phân loại: <strong class="text-dark">@(string.Join(" - ", new string[] { item.color, item.size }.Where(s => !string.IsNullOrWhiteSpace(s))))</strong></span>
+                                                                <i class="bi bi-caret-down-fill text-secondary" style="font-size: 0.75rem;"></i>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center text-muted fw-semibold">@item.price.ToString("N0")đ</td>
+                                            
+                                            <td class="text-center">
+                                                <div class="input-group input-group-sm w-100 mx-auto border rounded">
+                                                    <button class="btn btn-light border-0 px-2 btn-minus text-muted" type="button" onclick="updateQuantity(@item.variant_id, -1)"><i class="bi bi-dash"></i></button>
+                                                    <input type="text" class="form-control text-center border-0 bg-white fw-bold px-0 qty-input" value="@item.quantity" readonly>
+                                                    <button class="btn btn-light border-0 px-2 btn-plus text-muted" type="button" onclick="updateQuantity(@item.variant_id, 1)"><i class="bi bi-plus"></i></button>
+                                                </div>
+                                            </td>
+                                            
+                                            <td class="text-center text-danger fw-bold item-total">@item.Total.ToString("N0")đ</td>
+                                            <td class="text-center">
+                                                <a href="/Cart/Remove/@item.variant_id" class="text-danger fs-5" title="Xóa" onclick="return confirm('Bỏ sản phẩm này khỏi giỏ hàng?');"><i class="bi bi-x-circle-fill"></i></a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-3 sticky-top" style="top: 20px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold border-bottom pb-3 mb-3">CỘNG GIỎ HÀNG</h5>
+                        
+                        <div class="d-flex justify-content-between mb-2 text-muted">
+                            <span>Tạm tính (<span id="totalItems">@Model.Sum(x => x.quantity)</span> sp):</span>
+                            <span class="fw-bold" id="subTotal">@Model.Sum(x => x.Total).ToString("N0")đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-muted border-bottom pb-3">
+                            <span>Phí vận chuyển:</span>
+                            <span>Miễn phí</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fs-5 fw-bold text-dark">TỔNG TIỀN:</span>
+                            <span class="fs-4 fw-bold text-danger" id="grandTotal">@Model.Sum(x => x.Total).ToString("N0")đ</span>
+                        </div>
+
+                        <form id="checkoutForm" action="/Checkout" method="post">
+                            <input type="hidden" name="selectedIds" id="selectedIdsInput" value="">
+                            <button type="button" onclick="submitCheckout()" class="btn w-100 fw-bold text-white py-3 shadow-sm mb-2" style="background-color: #FF8C00; font-size: 1.1rem;">
+                                TIẾN HÀNH THANH TOÁN <i class="bi bi-arrow-right-circle ms-1"></i>
+                            </button>
+                        </form>
+                        
+                        <a href="/Products" class="btn btn-outline-secondary w-100 fw-bold py-2 mt-2">
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @foreach (var item in Model)
+        {
+            var dictVariants = ViewBag.AllVariants as Dictionary<int, List<WySport.Models.ProductVariant>>;
+            if (dictVariants != null && dictVariants.ContainsKey(item.product_id))
+            {
+                var pVariants = dictVariants[item.product_id];
+                <div class="modal fade" id="changeVariantModal-@item.variant_id" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4">
+                            <div class="modal-header text-white" style="background-color: #002D62;">
+                                <h5 class="modal-title fw-bold">Thay đổi phân loại</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form action="/Cart/ChangeVariant" method="post">
+                                <div class="modal-body p-4">
+                                    <input type="hidden" name="old_variant_id" value="@item.variant_id" />
+                                    <p class="text-muted small mb-3">Chọn màu sắc và kích cỡ bạn muốn đổi:</p>
+                                    <div class="d-flex flex-column gap-2">
+                                        @foreach (var v in pVariants)
+                                        {
+                                            bool isSelected = (v.variant_id == item.variant_id);
+                                            bool isOutOfStock = (v.stock_quantity <= 0);
+                                            
+                                            <label class="border rounded p-3 d-flex align-items-center mb-0 @(isSelected ? "border-warning bg-warning bg-opacity-10" : "") @(isOutOfStock ? "opacity-50" : "")" style="cursor: @(isOutOfStock ? "not-allowed" : "pointer"); transition: 0.2s;">
+                                                <input type="radio" name="new_variant_id" value="@v.variant_id" class="form-check-input me-3 mt-0" @(isSelected ? "checked" : "") @(isOutOfStock ? "disabled" : "") required>
+                                                
+                                                @if (!string.IsNullOrEmpty(v.image_url))
+                                                {
+                                                    <img src="@v.image_url" style="width: 45px; height: 45px; object-fit: cover;" class="rounded me-3 border shadow-sm">
+                                                }
+                                                
+                                                <div class="flex-grow-1">
+                                                    <div class="fw-bold text-dark">@(string.Join(" - ", new string[] { v.color, v.size }.Where(s => !string.IsNullOrWhiteSpace(s))))</div>
+                                                    
+                                                    @if (isOutOfStock)
+                                                    {
+                                                        <small class="text-danger fw-bold"><i class="bi bi-x-circle me-1"></i>Hết hàng</small>
+                                                    }
+                                                    else
+                                                    {
+                                                        <small class="text-success"><i class="bi bi-check2-circle me-1"></i>Kho: @v.stock_quantity</small>
+                                                    }
+                                                </div>
+                                            </label>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+                                    <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
+                                    <button type="submit" class="btn btn-warning fw-bold text-white px-4" style="background-color: #FF8C00;">Xác nhận đổi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateQuantity(variantId, change) {
+            let row = document.querySelector(`.cart-item-row[data-id='${variantId}']`);
+            let currentQty = parseInt(row.querySelector('.qty-input').value);
+            let newQty = currentQty + change;
+            
+            if(newQty < 1) newQty = 1;
+
+            row.querySelector('.qty-input').value = newQty;
+            let price = parseFloat(row.getAttribute('data-price'));
+            let newTotal = price * newQty;
+            row.querySelector('.item-total').innerText = newTotal.toLocaleString('vi-VN') + 'đ';
+            
+            calculateTotal();
+
+            let formData = new FormData();
+            formData.append('variantId', variantId);
+            formData.append('quantity', newQty);
+
+            fetch('/Cart/UpdateQuantity', {
+                method: 'POST',
+                body: formData
+            }).catch(error => console.error('Lỗi đồng bộ giỏ hàng:', error));
+        }
+
+        const checkAll = document.getElementById('checkAll');
+        const itemChecks = document.querySelectorAll('.item-check');
+
+        if(checkAll) {
+            checkAll.addEventListener('change', function() {
+                itemChecks.forEach(check => {
+                    check.checked = this.checked;
+                });
+                calculateTotal();
+            });
+        }
+
+        itemChecks.forEach(check => {
+            check.addEventListener('change', function() {
+                const allChecked = Array.from(itemChecks).every(c => c.checked);
+                checkAll.checked = allChecked;
+                calculateTotal();
+            });
+        });
+
+        function calculateTotal() {
+            let totalAmount = 0;
+            let totalItems = 0;
+
+            document.querySelectorAll('.cart-item-row').forEach(row => {
+                const checkbox = row.querySelector('.item-check');
+                if (checkbox.checked) {
+                    const price = parseFloat(row.getAttribute('data-price'));
+                    const qty = parseInt(row.querySelector('.qty-input').value);
+                    totalAmount += price * qty;
+                    totalItems += qty;
+                }
+            });
+
+            const formattedTotal = totalAmount.toLocaleString('vi-VN') + 'đ';
+            document.getElementById('subTotal').innerText = formattedTotal;
+            document.getElementById('grandTotal').innerText = formattedTotal;
+            document.getElementById('totalItems').innerText = totalItems;
+        }
+
+        function submitCheckout() {
+            let selectedIds = [];
+            document.querySelectorAll('.item-check:checked').forEach(check => {
+                selectedIds.push(check.value);
+            });
+
+            if(selectedIds.length === 0) {
+                alert("Vui lòng chọn ít nhất 1 sản phẩm để thanh toán!");
+                return;
+            }
+
+            document.getElementById('selectedIdsInput').value = selectedIds.join(',');
+            document.getElementById('checkoutForm').submit();
+        }
+    </script>
+}

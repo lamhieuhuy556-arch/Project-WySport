@@ -1,0 +1,129 @@
+﻿@{
+    ViewData["Title"] = "Siêu Khuyến Mãi - WySport";
+}
+
+<div class="text-white text-center py-5 mb-5 position-relative" style="background: linear-gradient(135deg, #002D62 0%, #001530 100%); overflow: hidden;">
+    <div class="container py-5 position-relative" style="z-index: 2;">
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6 mb-3 rounded-pill">🔥 SIÊU SALE WYSPORT 2026</span>
+        <h1 class="display-3 fw-bold mb-3 text-uppercase text-white shadow-sm">Bứt Phá Giới Hạn<br />Giảm Giá Chạm Đáy</h1>
+        <p class="lead fs-4 text-white-50">Săn ngay hàng ngàn deal hời đồ thể thao chính hãng</p>
+    </div>
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: radial-gradient(circle at 20% 50%, rgba(255,140,0,0.15) 0%, transparent 50%); z-index: 1;"></div>
+    <div class="position-absolute top-0 end-0 w-100 h-100" style="background: radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 40%); z-index: 1;"></div>
+</div>
+
+<div class="container mb-5" style="max-width: 1200px;">
+    
+    <div class="text-center mb-5">
+        <h2 class="fw-bold mb-3" style="color: #002D62;">Kho Voucher Của Bạn</h2>
+        <p class="text-muted">Nhanh tay lưu lại các mã giảm giá dưới đây để sử dụng khi thanh toán nhé!</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden coupon-card">
+                <div class="d-flex h-100">
+                    <div class="text-white p-3 d-flex flex-column justify-content-center align-items-center" style="background-color: #002D62; width: 35%; border-right: 2px dashed rgba(255,255,255,0.5);">
+                        <h2 class="fw-bold mb-0">30%</h2>
+                        <span class="fw-bold text-center" style="font-size: 0.8rem;">GIẢM GIÁ</span>
+                    </div>
+                    <div class="p-4 d-flex flex-column justify-content-center bg-white" style="width: 65%;">
+                        <h5 class="fw-bold mb-1" style="color: #002D62;">Ưu Đãi Đặc Quyền</h5>
+                        <p class="text-muted small mb-3">Giảm 30% cho đơn hàng có giá trị từ 500,000đ.</p>
+                        <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded">
+                            <span class="fw-bold text-dark code-text" id="code1">FREESHIP500</span>
+                            <button class="btn btn-sm text-white fw-bold px-3 btn-copy" style="background-color: #002D62;" onclick="copyCode('code1', this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden coupon-card">
+                <div class="d-flex h-100">
+                    <div class="bg-danger text-white p-3 d-flex flex-column justify-content-center align-items-center" style="width: 35%; border-right: 2px dashed rgba(255,255,255,0.5);">
+                        <h2 class="fw-bold mb-0">50%</h2>
+                        <span class="fw-bold text-center" style="font-size: 0.8rem;">GIẢM SỐC</span>
+                    </div>
+                    <div class="p-4 d-flex flex-column justify-content-center bg-white" style="width: 65%;">
+                        <h5 class="fw-bold text-danger mb-1">Giảm Nửa Giá</h5>
+                        <p class="text-muted small mb-3">Giảm sốc 50% áp dụng cho đơn hàng từ 1,000,000đ.</p>
+                        <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded">
+                            <span class="fw-bold text-dark code-text" id="code2">GIAYVIP50</span>
+                            <button class="btn btn-sm btn-outline-danger fw-bold px-3 btn-copy" onclick="copyCode('code2', this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden coupon-card">
+                <div class="d-flex h-100">
+                    <div class="text-white p-3 d-flex flex-column justify-content-center align-items-center" style="background-color: #FF8C00; width: 35%; border-right: 2px dashed rgba(255,255,255,0.5);">
+                        <h2 class="fw-bold mb-0">20%</h2>
+                        <span class="fw-bold text-center" style="font-size: 0.8rem;">GIẢM GIÁ</span>
+                    </div>
+                    <div class="p-4 d-flex flex-column justify-content-center bg-white" style="width: 65%;">
+                        <h5 class="fw-bold mb-1" style="color: #FF8C00;">Tri Ân Khách Hàng</h5>
+                        <p class="text-muted small mb-3">Giảm 20% toàn bộ sản phẩm cho đơn từ 500,000đ.</p>
+                        <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded">
+                            <span class="fw-bold text-dark code-text" id="code3">WYSPORT</span>
+                            <button class="btn btn-sm fw-bold px-3 btn-copy text-white" style="background-color: #FF8C00;" onclick="copyCode('code3', this)">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border border-light">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h3 class="fw-bold mb-3" style="color: #002D62;"><i class="bi bi-gift-fill text-danger me-2"></i>Đặc Quyền Người Mới: Mã KHAITRUONG</h3>
+                <p class="fs-6 text-muted mb-4" style="line-height: 1.8;">
+                    Chào mừng bạn đến với hệ thống WySport! Nhập ngay mã <strong>KHAITRUONG</strong> ở bước thanh toán để được <strong class="text-danger">giảm 10%</strong> cho đơn hàng đầu tiên (không yêu cầu giá trị tối thiểu). 
+                    <br />* Mã chỉ hiển thị 1 lần duy nhất cho tài khoản mới. Hãy tận dụng ngay!
+                </p>
+                <a href="/Products" class="btn btn-lg text-white fw-bold px-4 rounded-pill" style="background-color: #FF8C00;">MUA SẮM NGAY <i class="bi bi-arrow-right ms-2"></i></a>
+            </div>
+            <div class="col-lg-4 text-center mt-4 mt-lg-0">
+                <img src="@Url.Content("~/images/image_khuyen_mai_khaitruong.png")" alt="Khuyến mãi Khai Trương" class="img-fluid rounded-4 shadow">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyCode(elementId, btnElement) {
+            var copyText = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(copyText).then(function() {
+                var originalText = btnElement.innerText;
+                var originalClass = btnElement.className;
+                
+                btnElement.innerText = "Đã Copy!";
+                btnElement.classList.remove('btn-outline-primary', 'btn-outline-danger');
+                btnElement.classList.add('btn-success', 'text-white');
+                btnElement.style.backgroundColor = '#198754';
+                btnElement.style.borderColor = '#198754';
+
+                setTimeout(function() {
+                    btnElement.innerText = "Copy";
+                    btnElement.className = originalClass;
+                    btnElement.style.backgroundColor = '';
+                    btnElement.style.borderColor = '';
+                }, 2000);
+            });
+        }
+    </script>
+}
+
+<style>
+    .coupon-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .coupon-card:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.15)!important; }
+    .code-text { letter-spacing: 1px; }
+</style>

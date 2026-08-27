@@ -1,0 +1,192 @@
+﻿@model WySport.Models.OrderDetailsViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.OrderInfo.order_id;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5 mb-5">
+    <h3 class="mb-4">Chi tiết đơn hàng #@Model.OrderInfo.order_id</h3>
+    
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Thành công!</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Lỗi!</strong> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Thông tin giao hàng</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Ngày đặt hàng:</strong> @Model.OrderInfo.order_date.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p><strong>Địa chỉ nhận hàng:</strong> @Model.OrderInfo.customer_name</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Tổng thanh toán:</strong> <span class="text-danger fw-bold">@Model.OrderInfo.total_amount.ToString("N0") VNĐ</span></p>
+                    <p>
+                        <strong>Trạng thái:</strong>
+                        <span class="badge bg-info text-dark" style="font-size: 14px;">@Model.OrderInfo.status</span>
+                    </p>
+                </div>
+            </div>
+
+            @if (Model.OrderInfo.status == "Đang giao" || Model.OrderInfo.status == "Đã giao")
+            {
+                <div class="alert alert-warning mt-3 mb-0 d-flex justify-content-between align-items-center">
+                    <span>Kiện hàng đang được giao/đã giao đến bạn. Bạn đã nhận được hàng chưa?</span>
+                    <form asp-action="ConfirmReceipt" asp-controller="Order" method="post" class="m-0">
+                        <input type="hidden" name="orderId" value="@Model.OrderInfo.order_id" />
+                        <button type="submit" class="btn btn-success" onclick="return confirm('Bạn xác nhận đã nhận được hàng nguyên vẹn và đầy đủ?');">
+                            <i class="fa fa-check"></i> Đã nhận được hàng
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Danh sách sản phẩm</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên sản phẩm</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                            
+                            @if (Model.OrderInfo.status == "Hoàn thành" || Model.OrderInfo.status == "Đã nhận hàng")
+                            {
+                                <th class="text-center">Đánh giá</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            var thanhtien = item.quantity * item.price;
+                            <tr>
+                                <td class="align-middle fw-bold">@item.product_name</td>
+                                <td class="align-middle text-center">@item.quantity</td>
+                                <td class="align-middle text-end">@item.price.ToString("N0") đ</td>
+                                <td class="align-middle text-end text-danger fw-bold">@thanhtien.ToString("N0") đ</td>
+                                
+                                @if (Model.OrderInfo.status == "Hoàn thành" || Model.OrderInfo.status == "Đã nhận hàng")
+                                {
+                                    <td class="align-middle text-center">
+                                        <button type="button" class="btn btn-warning btn-sm shadow-sm fw-bold"
+                                                data-bs-toggle="modal" data-bs-target="#reviewModal"
+                                                onclick="openReviewModal(@Model.OrderInfo.order_id, @item.product_id, '@item.product_name')">
+                                            <i class="bi bi-star-fill text-white"></i> Viết Đánh giá
+                                        </button>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">⬅ Quay lại danh sách đơn hàng</a>
+    </div>
+</div>
+
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header text-white" style="background-color: #002D62;">
+                <h5 class="modal-title fw-bold" id="reviewModalLabel"><i class="bi bi-star-fill text-warning me-2"></i>Đánh giá sản phẩm</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form asp-action="SubmitReview" asp-controller="Order" method="post">
+                <div class="modal-body p-4">
+                    <p class="mb-4">Sản phẩm: <strong id="modalProductName" class="text-primary"></strong></p>
+                    
+                    <input type="hidden" id="modalOrderId" name="orderId" />
+                    <input type="hidden" id="modalProductId" name="productId" />
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Đánh giá sao:</label>
+                        <select class="form-select border-warning" name="rating" required style="font-size: 1.1rem;">
+                            <option value="5">⭐⭐⭐⭐⭐ Tuyệt vời</option>
+                            <option value="4">⭐⭐⭐⭐ Rất tốt</option>
+                            <option value="3">⭐⭐⭐ Bình thường</option>
+                            <option value="2">⭐⭐ Tệ</option>
+                            <option value="1">⭐ Rất tệ</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Chia sẻ trải nghiệm của bạn:</label>
+                        <textarea class="form-control" name="comment" rows="4" placeholder="Chia sẻ cảm nhận của bạn về sản phẩm này nhé..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top-0 pt-0 pb-4 px-4">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning px-4 fw-bold text-white" style="background-color: #FF8C00;">Gửi đánh giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (TempData["ReviewSuccess"] != null)
+{
+    <div class="modal fade" id="reviewSuccessModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-0 text-white text-center d-block position-relative" style="background-color: #FF8C00;">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <i class="bi bi-balloon-heart-fill d-block mt-2 mb-2" style="font-size: 3.5rem;"></i>
+                    <h3 class="modal-title fw-bold">CẢM ƠN BẠN!</h3>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="fs-5 text-dark fw-bold mb-2">@TempData["ReviewSuccess"]</p>
+                    <p class="text-muted mb-0">Đánh giá của bạn đã được ghi nhận và sẽ giúp WySport ngày càng hoàn thiện hơn.</p>
+                    <button type="button" class="btn btn-outline-dark mt-4 px-4 fw-bold" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function openReviewModal(orderId, productId, productName) {
+            document.getElementById('modalOrderId').value = orderId;
+            document.getElementById('modalProductId').value = productId;
+            document.getElementById('modalProductName').innerText = productName;
+        }
+
+        // Tự động bật Modal cảm ơn nếu có biến ReviewSuccess
+        @if (TempData["ReviewSuccess"] != null)
+        {
+                <text>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        var reviewModal = new bootstrap.Modal(document.getElementById('reviewSuccessModal'));
+                        reviewModal.show();
+                    });
+                </text>
+        }
+    </script>
+}

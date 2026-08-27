@@ -1,0 +1,108 @@
+﻿@model List<WySport.Models.Voucher>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Khuyến Mãi";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-ticket-perforated-fill me-2 text-danger"></i>QUẢN LÝ KHUYẾN MÃI</h3>
+        <div>
+            <a href="/Admin/Vouchers/Create" class="btn btn-danger fw-bold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Tạo Mã Mới
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold shadow-sm"><i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold shadow-sm"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover table-borderless mb-0 align-middle">
+                <thead class="table-light border-bottom">
+                    <tr>
+                        <th class="ps-4 py-3">Mã Khuyến Mãi</th>
+                        <th class="py-3">Mức Giảm (%)</th>
+                        <th class="py-3">Đơn Tối Thiểu</th>
+                        <th class="py-3">Hạn Sử Dụng</th>
+                        <th class="text-center py-3">Trạng thái</th>
+                        <th class="text-center py-3">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="border-bottom">
+                                <td class="ps-4">
+                                    <span class="badge border border-danger text-danger fs-6 px-3 py-2" style="background-color: #fff0f0; border-style: dashed !important;">
+                                        <i class="bi bi-tag-fill me-1"></i> @item.code
+                                    </span>
+                                </td>
+                                
+                                <td class="fw-bold text-danger fs-5">@Math.Round(item.discount_amount)%</td>
+                                
+                                <td class="text-muted">Từ @item.min_order_value.ToString("N0")đ</td>
+                                
+                                <td>
+                                    <div class="fw-bold @(item.expiration_date < DateTime.Now ? "text-danger" : "text-dark")">
+                                        @item.expiration_date.ToString("dd/MM/yyyy HH:mm")
+                                    </div>
+                                    @if (item.expiration_date < DateTime.Now)
+                                    {
+                                        <span class="badge bg-secondary" style="font-size: 0.7rem;">Đã hết hạn</span>
+                                    }
+                                </td>
+                                
+                                <td class="text-center">
+                                    @if (item.is_active && item.expiration_date >= DateTime.Now)
+                                    {
+                                        <span class="badge bg-success px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Đang chạy</span>
+                                    }
+                                    else if (!item.is_active)
+                                    {
+                                        <span class="badge bg-warning text-dark px-2 py-1"><i class="bi bi-pause-circle-fill me-1"></i>Tạm dừng</span>
+                                    }
+                                </td>
+                                
+                                <td class="text-center">
+                                    <a href="/Admin/Vouchers/ToggleStatus?id=@item.voucher_id&currentStatus=@item.is_active"
+                                           class="btn btn-sm @(item.is_active ? "btn-outline-warning" : "btn-outline-success") me-1"
+                                           title="@(item.is_active ? "Tạm dừng" : "Kích hoạt")">
+                                        <i class="bi @(item.is_active ? "bi-pause-fill" : "bi-play-fill")"></i>
+                                    </a>
+                                    
+                                    <a href="/Admin/Vouchers/Edit/@item.voucher_id" class="btn btn-sm btn-outline-primary me-1" title="Sửa">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    
+                                    <a href="/Admin/Vouchers/Delete/@item.voucher_id" class="btn btn-sm btn-outline-danger" title="Xóa"
+                                           onclick="return confirm('Xóa mã này sẽ làm mất lịch sử nếu đã có người dùng. Bạn chắc chứ?');">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-ticket-detailed fs-1 d-block mb-2"></i>
+                                Chưa có mã khuyến mãi nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

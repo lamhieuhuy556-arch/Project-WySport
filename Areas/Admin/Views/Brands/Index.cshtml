@@ -1,0 +1,70 @@
+﻿@model List<WySport.Models.Brand>
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Quản lý Thương Hiệu";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-tags me-2 text-success"></i>QUẢN LÝ THƯƠNG HIỆU</h3>
+        <a href="/Admin/Brands/Create" class="btn btn-success fw-bold shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Thêm Thương Hiệu
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success fw-bold shadow-sm">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger fw-bold shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm" style="max-width: 800px;">
+        <div class="card-body p-0">
+            <table class="table table-hover table-borderless mb-0 align-middle">
+                <thead class="table-light border-bottom">
+                    <tr>
+                        <th class="ps-4 py-3" style="width: 20%;">ID</th>
+                        <th class="py-3" style="width: 50%;">Tên Thương Hiệu</th>
+                        <th class="text-center py-3" style="width: 30%;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr class="border-bottom">
+                                <td class="ps-4 fw-bold text-secondary">#@item.brand_id</td>
+                                <td class="fw-bold text-dark fs-5">@item.brand_name</td>
+                                <td class="text-center">
+                                    <a href="/Admin/Brands/Edit/@item.brand_id" class="btn btn-sm btn-outline-warning me-1" title="Sửa">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a href="/Admin/Brands/Delete/@item.brand_id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc chắn muốn xóa thương hiệu này?');" title="Xóa">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                Chưa có thương hiệu nào.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,52 @@
+﻿@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    
+    // API tạo mã QR động của VietQR (Tự động điền Số tiền và Nội dung chuyển khoản)
+    string bankId = "vietcombank";
+    string accountNo = "1027900473";
+    string template = "compact2"; // Giao diện QR có logo ngân hàng
+    int amount = ViewBag.TotalAmount;
+    string addInfo = $"Thanh toan don hang {ViewBag.OrderId}";
+    
+    string qrUrl = $"https://img.vietqr.io/image/{bankId}-{accountNo}-{template}.png?amount={amount}&addInfo={addInfo}";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="bg-primary text-white text-center py-4" style="background-color: #002D62 !important;">
+                    <i class="bi bi-qr-code-scan mb-2" style="font-size: 3rem;"></i>
+                    <h4 class="fw-bold mb-0">THANH TOÁN ĐƠN HÀNG</h4>
+                    <p class="mb-0 text-white-50">Mã đơn hàng: #@ViewBag.OrderId</p>
+                </div>
+
+                <div class="card-body p-4 text-center bg-light">
+                    <div class="alert alert-warning fw-bold mb-4 rounded-3 shadow-sm text-dark">
+                        Tổng thanh toán: <span class="fs-4 text-danger ms-1">@String.Format("{0:N0}", ViewBag.TotalAmount) ₫</span>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-4 shadow-sm d-inline-block mb-4">
+                        <img src="@qrUrl" alt="QR Code Thanh Toán" class="img-fluid" style="max-width: 250px; border-radius: 10px;">
+                    </div>
+
+                    <p class="text-muted small mb-4">
+                        <i class="bi bi-info-circle-fill text-primary"></i>
+                        Mở ứng dụng ngân hàng và quét mã QR trên để thanh toán.<br />Số tiền và nội dung sẽ được điền tự động.
+                    </p>
+
+                    <hr class="text-muted" />
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="/Order" class="btn btn-warning fw-bold py-3 text-dark rounded-3 shadow-sm" style="font-size: 1.1rem;">
+                            <i class="bi bi-check-circle-fill me-1"></i> TÔI ĐÃ CHUYỂN KHOẢN XONG
+                        </a>
+                        <a href="/" class="btn btn-outline-secondary py-2 rounded-3 mt-1">
+                            Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

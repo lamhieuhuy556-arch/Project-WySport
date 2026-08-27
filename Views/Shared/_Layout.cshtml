@@ -1,0 +1,543 @@
+﻿@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WySport</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        /* === TẦNG 1: TÌM KIẾM (NỀN TRẮNG) === */
+        .top-header { background-color: #ffffff; padding: 15px 0; border-bottom: 1px solid #eeeeee; }
+        
+        .search-box { display: flex; width: 100%; border: 2px solid #FF8C00; border-radius: 4px; overflow: hidden; }
+        .search-box input { border: none; padding: 10px 15px; box-shadow: none; outline: none; width: 100%; }
+        .search-box button { border-radius: 0; background-color: #FF8C00; color: white; border: none; padding: 0 25px; transition: 0.2s; }
+        .search-box button:hover { background-color: #e67e00; color: white; }
+        .suggest-text { font-size: 0.75rem; color: #666666; margin-top: 5px; }
+        
+        .icon-item { text-align: center; color: #333333; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .icon-item i { font-size: 1.6rem; line-height: 1; }
+        .icon-item span { font-size: 0.85rem; margin-top: 3px; font-weight: 500; }
+        .icon-item:hover, .icon-item:hover * { color: #FF8C00; } 
+        .dropdown-toggle::after { display: none; } 
+
+        /* === TẦNG 2: MENU ĐIỀU HƯỚNG === */
+        .bottom-nav { background-color: #002D62; } 
+        .bottom-nav .nav-link { color: white !important; font-weight: 600; text-transform: uppercase; font-size: 0.9rem; padding: 12px 25px; transition: 0.2s; }
+        .bottom-nav .nav-link:hover { background-color: #FF8C00; } 
+        .nav-icon { font-size: 0.7rem; margin-left: 3px; }
+
+        /* === DROPDOWN BỘ MÔN === */
+        .bottom-nav .dropdown:hover > .dropdown-menu { display: block; }
+        .bottom-nav .dropdown-menu { margin-top: 0; border-radius: 0 0 8px 8px; border-top: 3px solid #FF8C00; }
+        .bottom-nav .dropdown-item { font-weight: 500; padding: 10px 20px; color: #002D62; transition: all 0.2s ease; position: relative; }
+        
+        /* Hiệu ứng gạch dọc màu cam khi hover */
+        .bottom-nav .dropdown-item::before {
+            content: ""; position: absolute; left: 0; top: 10%; height: 80%; width: 3px; background-color: #FF8C00; transform: scaleY(0); transition: transform 0.2s ease;
+        }
+        .bottom-nav .dropdown-item:hover::before { transform: scaleY(1); }
+        .bottom-nav .dropdown-item:hover { background-color: rgba(255, 140, 0, 0.08); color: #FF8C00 !important; padding-left: 25px; } 
+    </style>
+</head>
+<body>
+    <header>
+        <div class="top-header">
+            <div class="container d-flex align-items-center justify-content-between" style="max-width: 1200px;">
+                
+                <a class="navbar-brand p-0 m-0" href="/">
+                    <img src="~/images/logo.png" alt="WySport Logo" style="height: 75px; object-fit: contain;">
+                </a>
+
+                <div class="mx-4 w-50">
+                    <form class="search-box" action="/Products" method="get">
+                        <input type="text" name="search" value="@Context.Request.Query["search"]" placeholder="Bạn đang tìm sản phẩm nào..." class="form-control" required>
+                        <button type="submit" class="btn"><i class="bi bi-search"></i></button>
+                    </form>
+                    <div class="suggest-text">Từ khóa gợi ý: giày bóng đá, vợt cầu lông, áo thể thao...</div>
+                </div>
+
+                <div class="d-flex align-items-center gap-4">
+                    
+                    @{
+                        var fullName = Context.Session.GetString("FullName");
+                        var role = Context.Session.GetString("Role");
+
+                        int cartCount = 0;
+                        var cartSession = Context.Session.GetString("Cart");
+                        if (!string.IsNullOrEmpty(cartSession))
+                        {
+                            var cart = System.Text.Json.JsonSerializer.Deserialize<List<WySport.Models.CartItem>>(cartSession);
+                            if (cart != null)
+                            {
+                                cartCount = cart.Sum(i => i.quantity); 
+                            }
+                        }
+                    }
+
+                    @if (!string.IsNullOrEmpty(fullName))
+                    {
+                        <div class="dropdown">
+                            <a href="#" class="icon-item text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-check-fill" style="color: #FF8C00;"></i>
+                                <span style="color: #FF8C00; font-weight: 700;">Chào, @fullName.Split(' ').Last()</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3">
+                                <li><a class="dropdown-item py-2" href="/Profile"><i class="bi bi-person-lines-fill me-2"></i>Hồ sơ cá nhân</a></li>
+                                
+                                @if (role == "Admin")
+                                {
+                                    <li><a class="dropdown-item py-2 fw-bold text-primary" href="/Admin"><i class="bi bi-speedometer2 me-2"></i>Trang Quản Trị</a></li>
+                                }
+                                else
+                                {
+                                    <li><a class="dropdown-item py-2" href="/Order/Index"><i class="bi bi-bag-check me-2"></i>Đơn hàng của tôi</a></li>
+                                }
+
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2 text-danger fw-bold" href="/Account/Logout"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="#" class="icon-item text-decoration-none" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="bi bi-person"></i>
+                            <span>Tài khoản</span>
+                        </a>
+                    }
+
+                    <a href="/Cart" class="icon-item position-relative">
+                        <i class="bi bi-cart3"></i>
+                        <span>Giỏ hàng</span>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; transform: translate(-30%, -10%) !important;">
+                            @cartCount
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="container" style="max-width: 1200px;">
+                <ul class="nav justify-content-center">
+                    <li class="nav-item"><a href="/" class="nav-link">Trang chủ </a></li>
+                    <li class="nav-item"><a href="/Home/About" class="nav-link">Về chúng tôi </a></li>
+                    
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link">Bộ môn <i class="bi bi-caret-down-fill nav-icon"></i></a>
+                        <ul class="dropdown-menu shadow-lg border-0 py-2">
+                            <li><a class="dropdown-item d-flex align-items-center" href="/Products?sport=BongDa"><span class="me-3 fs-5">⚽</span> Bóng Đá</a></li>
+                            <li><a class="dropdown-item d-flex align-items-center" href="/Products?sport=BongRo"><span class="me-3 fs-5">🏀</span> Bóng Rổ</a></li>
+                            <li><a class="dropdown-item d-flex align-items-center" href="/Products?sport=CauLong"><span class="me-3 fs-5">🏸</span> Cầu Lông</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item"><a href="/Products" class="nav-link">Sản phẩm </a></li>
+                    <li class="nav-item"><a href="/Home/Promotions" class="nav-link">Khuyến mãi </a></li>
+                    <li class="nav-item"><a href="/News" class="nav-link">Tin tức </a></li>
+                    <li class="nav-item"><a href="/Home/Contact" class="nav-link">Liên hệ </a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success text-center mb-0 fw-bold border-0 rounded-0" style="background-color: #d4edda; color: #155724;">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger text-center mb-0 fw-bold border-0 rounded-0" style="background-color: #f8d7da; color: #721c24;">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div style="min-height: 80vh;">
+        @RenderBody()
+    </div>
+
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header text-white" style="background-color: #002D62;">
+                    <h5 class="modal-title fw-bold" id="loginModalLabel"><i class="bi bi-box-arrow-in-right me-2"></i>ĐĂNG NHẬP WYSPORT</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="/Account/Login" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label fw-semibold">Tên tài khoản / Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-person-fill"></i></span>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="Nhập tài khoản của bạn" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label fw-semibold">Mật khẩu</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+                                <input type="password" class="form-control" id="password" name="password" placeholder="Nhập mật khẩu" required>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="rememberMe">
+                                <label class="form-check-label text-muted" for="rememberMe" style="font-size: 0.9rem;">Ghi nhớ đăng nhập</label>
+                            </div>
+                            <a href="#" class="text-decoration-none fw-semibold" style="color: #FF8C00; font-size: 0.9rem;" data-bs-target="#forgotPasswordModal" data-bs-toggle="modal">Quên mật khẩu?</a>
+                        </div>
+                        <button type="submit" class="btn w-100 fw-bold text-white mb-3" style="background-color: #FF8C00; padding: 12px; font-size: 1.1rem; transition: 0.3s;">
+                            ĐĂNG NHẬP NGAY
+                        </button>
+                    </form>
+                    <div class="text-center mt-3 pt-3 border-top" style="font-size: 0.95rem;">
+                        Bạn chưa có tài khoản? 
+                        <a href="#" class="fw-bold text-decoration-none" style="color: #002D62;" data-bs-target="#registerModal" data-bs-toggle="modal">Đăng ký ngay</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header text-white" style="background-color: #FF8C00;">
+                    <h5 class="modal-title fw-bold" id="registerModalLabel"><i class="bi bi-person-plus-fill me-2"></i>ĐĂNG KÝ TÀI KHOẢN</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="/Account/Register" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và Tên</label>
+                            <input type="text" class="form-control" name="fullname" placeholder="Nhập họ tên của bạn" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            <input type="email" class="form-control" name="email" placeholder="Nhập địa chỉ email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input type="tel" class="form-control" name="phone" placeholder="Nhập số điện thoại của bạn" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Mật khẩu</label>
+                            <input type="password" class="form-control" name="password" placeholder="Tạo mật khẩu (Ít nhất 6 ký tự)" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                            <input type="password" class="form-control" name="confirm_password" placeholder="Nhập lại mật khẩu" required>
+                        </div>
+                        <button type="submit" class="btn w-100 fw-bold text-white mb-3" style="background-color: #002D62; padding: 12px; font-size: 1.1rem; transition: 0.3s;">
+                            TẠO TÀI KHOẢN MỚI
+                        </button>
+                    </form>
+                    <div class="text-center mt-3 pt-3 border-top" style="font-size: 0.95rem;"> 
+                        Bạn đã có tài khoản? 
+                        <a href="#" class="fw-bold text-decoration-none" style="color: #FF8C00;" data-bs-target="#loginModal" data-bs-toggle="modal">Đăng nhập tại đây</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header text-white bg-secondary">
+                    <h5 class="modal-title fw-bold" id="forgotPasswordLabel"><i class="bi bi-shield-lock-fill me-2"></i>KHÔI PHỤC MẬT KHẨU</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-4" style="font-size: 0.95rem;">Vui lòng nhập địa chỉ email bạn đã sử dụng để đăng ký. Chúng tôi sẽ gửi một liên kết để bạn đặt lại mật khẩu mới.</p>
+                    <form action="/Account/ForgotPassword" method="post">
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Địa chỉ Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-envelope-fill"></i></span>
+                                <input type="email" class="form-control" name="email" placeholder="Ví dụ: email@gmail.com" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-secondary w-100 fw-bold text-white mb-3" style="padding: 12px; font-size: 1.1rem;">
+                            GỬI LIÊN KẾT KHÔI PHỤC
+                        </button>
+                    </form>
+                    <div class="text-center mt-3 pt-3 border-top" style="font-size: 0.95rem;"> 
+                        <a href="#" class="fw-bold text-decoration-none text-secondary" data-bs-target="#loginModal" data-bs-toggle="modal"><i class="bi bi-arrow-left me-1"></i> Quay lại trang </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background-color: #002D62; color: #ffffff; padding-top: 60px; padding-bottom: 20px; margin-top: 50px; font-size: 0.95rem;">
+        <div class="container" style="max-width: 1200px;">
+            <div class="row g-4">
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="text-uppercase fw-bold mb-4" style="color: #FF8C00;">Về WySport</h5>
+                    <p class="text-light opacity-75" style="text-align: justify;">
+                        WySport tự hào là hệ thống cung cấp trang thiết bị, giày và quần áo thể thao chất lượng hàng đầu. Chúng tôi luôn đồng hành cùng đam mê bức phá giới hạn của bạn.
+                    </p>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="text-uppercase fw-bold mb-4" style="color: #FF8C00;">Thông tin liên hệ</h5>
+                    <ul class="list-unstyled text-light opacity-75">
+                        <li class="mb-3 d-flex">
+                            <i class="bi bi-geo-alt-fill me-3 fs-5" style="color: #FF8C00;"></i>
+                            <span>168 Nguyễn Văn Cừ Nối Dài, An Bình, Ninh Kiều, Cần Thơ</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-center">
+                            <i class="bi bi-telephone-fill me-3 fs-5" style="color: #FF8C00;"></i>
+                            <span>0123 456 789</span>
+                        </li>
+                        <li class="mb-3 d-flex align-items-center">
+                            <i class="bi bi-envelope-fill me-3 fs-5" style="color: #FF8C00;"></i>
+                            <span>admin@wysport.com</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-3">
+                        <a href="#" class="text-light me-3 fs-4 footer-icon"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-light me-3 fs-4 footer-icon"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-light fs-4 footer-icon"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="text-uppercase fw-bold mb-4" style="color: #FF8C00;">Vị trí của chúng tôi</h5>
+                    <div class="rounded overflow-hidden shadow-sm border border-secondary" style="height: 160px;">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3929.324838622115!2d105.73010537450756!3d9.990038890114227!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31a08906415c355f%3A0x416815a99ebd841e!2zVHLƯờng Đại học Nam Cần Thơ!5e0!3m2!1svi!2s!4v1709623145678!5m2!1svi!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="text-uppercase fw-bold mb-4" style="color: #FF8C00;">Chính sách chung</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <a href="/Home/Privacy" class="text-decoration-none text-light opacity-75 footer-link"><i class="bi bi-chevron-right me-1" style="font-size: 0.8rem;"></i> Chính sách bảo mật</a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="/Home/ReturnPolicy" class="text-decoration-none text-light opacity-75 footer-link"><i class="bi bi-chevron-right me-1" style="font-size: 0.8rem;"></i> Chính sách đổi trả</a>
+                        </li>
+                        <li class="mb-3">
+                            <a href="/Home/Terms" class="text-decoration-none text-light opacity-75 footer-link"><i class="bi bi-chevron-right me-1" style="font-size: 0.8rem;"></i> Điều khoản dịch vụ</a>
+                        </li>
+                    </ul>
+
+                    <div class="mt-4">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="badge bg-success p-2 d-flex align-items-center bg-opacity-75 border border-success"><i class="bi bi-shield-check me-1 fs-6"></i> 100% Chính hãng</span>
+                            <span class="badge bg-primary p-2 d-flex align-items-center bg-opacity-75 border border-primary"><i class="bi bi-arrow-repeat me-1 fs-6"></i> Đổi trả 7 ngày</span>
+                            <img src="https://frontend.tikicdn.com/_desktop-next/static/img/footer/bo-cong-thuong-2.png" alt="Đã thông báo Bộ Công Thương" style="height: 38px;">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr class="mt-4 mb-3 border-secondary" />
+            <div class="text-center pb-2 opacity-75" style="font-size: 0.85rem;">
+                © 2026 - WySport - Shop đồ thể thao. Bản quyền thuộc về WySport.
+            </div>
+        </div>
+
+        <style>
+            .footer-link { transition: color 0.2s, padding-left 0.2s; display: inline-block; }
+            .footer-link:hover { color: #FF8C00 !important; padding-left: 8px; opacity: 1 !important; }
+            .footer-icon { transition: transform 0.2s, color 0.2s; display: inline-block; }
+            .footer-icon:hover { color: #FF8C00 !important; transform: translateY(-3px); }
+        </style>
+    </footer>
+
+    <div class="modal fade" id="welcomeVoucherModal" tabindex="-1" aria-labelledby="welcomeVoucherLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header border-0 text-white text-center d-block position-relative" style="background-color: #FF8C00;">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h3 class="modal-title fw-bold mt-3" id="welcomeVoucherLabel">🎉 QUÀ TẶNG KHAI TRƯƠNG 🎉</h3>
+                    <p class="mb-2">Dành riêng cho khách hàng của WySport!</p>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <h1 class="display-1 fw-bold mb-0" style="color: #002D62;">10%</h1>
+                    <h4 class="fw-bold text-dark mb-3">GIẢM GIÁ TOÀN BỘ ĐƠN HÀNG</h4>
+                    <p class="text-muted mb-4">Áp dụng cho đơn hàng từ 0đ. Săn ngay deal hời!</p>
+                    
+                    <div class="bg-light p-3 rounded-3 border border-warning border-2 border-dashed mx-md-4 mb-3">
+                        <p class="mb-1 text-muted small text-uppercase">Mã Khuyến Mãi</p>
+                        <span class="fw-bold fs-3 text-danger" style="letter-spacing: 2px;">KHAITRUONG</span>
+                    </div>
+                    <p class="small text-muted mb-0">Hạn sử dụng: 31/12/2026</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Context.Session.GetString("UserId")) && Context.Session.GetString("Role") != "Admin")
+    {
+        <div id="chat-fab" class="chat-fab shadow-lg" onclick="toggleChat()">
+            <i class="bi bi-chat-dots-fill fs-3" id="chat-fab-icon"></i>
+        </div>
+
+        <div id="chat-window" class="chat-window shadow-lg" style="display: none;">
+            <div class="chat-header text-white p-3 d-flex justify-content-between align-items-center" style="background-color: #002D62;">
+                <h6 class="m-0 fw-bold d-flex align-items-center"><i class="bi bi-headset me-2 text-warning fs-5"></i>WySport Hỗ Trợ</h6>
+                <i class="bi bi-x-lg cursor-pointer fs-5" onclick="toggleChat()"></i>
+            </div>
+            
+            <div id="chat-body" class="chat-body bg-light" style="height: 350px; overflow-y: auto; padding: 15px; display: flex; flex-direction: column;">
+            </div>
+            
+            <div id="chat-footer" class="chat-footer bg-white p-2 border-top">
+                <form id="chatForm" class="d-flex align-items-center" onsubmit="sendChatMessage(event)">
+                    <input type="text" id="chatInput" class="form-control rounded-pill me-2 border-secondary" placeholder="Nhập tin nhắn..." required autocomplete="off">
+                    <button type="submit" class="btn text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: #FF8C00; width: 40px; height: 40px;">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <style>
+            .chat-fab { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background-color: #FF8C00; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10000; transition: transform 0.3s; }
+            .chat-fab:hover { transform: scale(1.1); }
+            
+            .chat-window { position: fixed; bottom: 100px; right: 30px; width: 340px; background: white; border-radius: 12px; overflow: hidden; z-index: 9999; box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: 0.3s; }
+            .cursor-pointer { cursor: pointer; }
+            
+            .msg-bubble { max-width: 85%; padding: 10px 15px; border-radius: 15px; margin-bottom: 10px; font-size: 0.95rem; word-wrap: break-word; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+            .msg-customer { background-color: #002D62; color: white; border-bottom-right-radius: 3px; margin-left: auto; align-self: flex-end;}
+            .msg-admin { background-color: #ffffff; color: black; border: 1px solid #dee2e6; border-bottom-left-radius: 3px; margin-right: auto; align-self: flex-start;}
+            
+            #chat-body::-webkit-scrollbar { width: 6px; }
+            #chat-body::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+        </style>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+        <script>
+            var userId = '@Context.Session.GetString("UserId")';
+            var chatBody = document.getElementById("chat-body");
+            
+            var connection = new signalR.HubConnectionBuilder().withUrl("/chatHub").build();
+
+            connection.on("ReceiveMessageFromAdmin", function (message) {
+                appendMessage(message, false); 
+                if (document.getElementById("chat-window").style.display === 'none') {
+                    toggleChat(); 
+                }
+            });
+
+            connection.on("ReceiveClearChat", function () {
+                chatBody.innerHTML = '<div class="text-center mb-3 mt-auto"><div class="text-muted bg-white px-3 py-2 shadow-sm border mx-auto" style="border-radius: 15px; font-size: 0.85rem; max-width: 90%; word-break: break-word;">WySport xin chào! Chúng tôi có thể giúp gì cho bạn?</div></div>';
+                
+                if (document.getElementById("chat-window").style.display === 'block') {
+                    var div = document.createElement("div");
+                    div.classList.add("text-center", "mb-3");
+                    div.innerHTML = '<small class="text-danger bg-white px-3 py-1 rounded-pill shadow-sm border">Admin vừa dọn dẹp cuộc trò chuyện này.</small>';
+                    chatBody.appendChild(div);
+                    scrollToBottom();
+                }
+            });
+
+            connection.start().then(function () {
+                connection.invoke("JoinRoom", "Customer", userId).catch(function (err) {
+                    return console.error(err.toString());
+                });
+            }).catch(function (err) {
+                return console.error(err.toString());
+            });
+
+            function toggleChat() {
+                var win = document.getElementById("chat-window");
+                var icon = document.getElementById("chat-fab-icon");
+                
+                if (win.style.display === "none") {
+                    win.style.display = "block";
+                    icon.classList.replace("bi-chat-dots-fill", "bi-x-lg");
+                    loadChatHistory();
+                } else {
+                    win.style.display = "none";
+                    icon.classList.replace("bi-x-lg", "bi-chat-dots-fill");
+                }
+            }
+
+            function loadChatHistory() {
+                fetch('/Chat/GetHistory')
+                    .then(response => response.json())
+                    .then(data => {
+                        chatBody.innerHTML = '<div class="text-center mb-3 mt-auto"><div class="text-muted bg-white px-3 py-2 shadow-sm border mx-auto" style="border-radius: 15px; font-size: 0.85rem; max-width: 90%; word-break: break-word;">WySport xin chào! Chúng tôi có thể giúp gì cho bạn?</div></div>';
+                        
+                        data.forEach(msg => {
+                            appendMessage(msg.message_content, !msg.is_from_admin);
+                        });
+                        scrollToBottom();
+                    });
+            }
+
+            function sendChatMessage(e) {
+                e.preventDefault();
+                var input = document.getElementById("chatInput");
+                var message = input.value.trim();
+                if (message === "") return;
+
+                input.value = '';
+                appendMessage(message, true); 
+
+                fetch('/Chat/SendMessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message_content: message })
+                });
+            }
+
+            function appendMessage(message, isCustomer) {
+                var div = document.createElement("div");
+                div.classList.add("msg-bubble");
+                if (isCustomer) {
+                    div.classList.add("msg-customer");
+                } else {
+                    div.classList.add("msg-admin");
+                }
+                div.textContent = message;
+                chatBody.appendChild(div);
+                scrollToBottom();
+            }
+
+            function scrollToBottom() {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+        </script>
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var isLoggedIn = @(!string.IsNullOrEmpty(Context.Session.GetString("FullName")) ? "true" : "false");
+            var welcomeShown = sessionStorage.getItem("welcomeShown");
+            var loggedInWelcomeShown = sessionStorage.getItem("loggedInWelcomeShown");
+
+            if (isLoggedIn && !loggedInWelcomeShown) {
+                var welcomeModal = new bootstrap.Modal(document.getElementById('welcomeVoucherModal'));
+                welcomeModal.show();
+                sessionStorage.setItem("loggedInWelcomeShown", "true");
+                sessionStorage.setItem("welcomeShown", "true"); 
+            } 
+            else if (!isLoggedIn && !welcomeShown) {
+                var welcomeModal = new bootstrap.Modal(document.getElementById('welcomeVoucherModal'));
+                welcomeModal.show();
+                sessionStorage.setItem("welcomeShown", "true");
+            }
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

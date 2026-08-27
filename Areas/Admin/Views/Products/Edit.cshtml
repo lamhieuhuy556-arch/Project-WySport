@@ -1,0 +1,181 @@
+﻿@model WySport.Models.Product
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Cập Nhật Sản Phẩm";
+    var categories = ViewBag.CategoryList as List<WySport.Models.Category>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold m-0"><i class="bi bi-pencil-square me-2 text-warning"></i>CẬP NHẬT SẢN PHẨM</h3>
+    <a href="/Admin/Products" class="btn btn-outline-secondary fw-bold shadow-sm">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                
+                <form action="/Admin/Products/Edit" method="post" enctype="multipart/form-data">
+                    
+                    <input type="hidden" name="product_id" value="@Model.product_id" />
+                    <input type="hidden" id="hidden_image_url" name="image_url" value="@Model.image_url" />
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Tên Sản Phẩm <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-lg" name="product_name" value="@Model.product_name" required>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Thuộc Danh Mục <span class="text-danger">*</span></label>
+                            <select class="form-select" name="category_id" required>
+                                <option value="">-- Chọn danh mục --</option>
+                                @if (categories != null)
+                                {
+                                    foreach (var cat in categories)
+                                    {
+                                        <option value="@cat.category_id" @(cat.category_id == Model.category_id ? "selected" : "")>
+                                            @cat.category_name
+                                        </option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Thương Hiệu (Brand ID) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control border-primary" name="brand_id" value="@Model.brand_id" min="0" required>
+                            <small class="text-primary fst-italic"><i class="bi bi-info-circle me-1"></i>Để số 0 nếu không có thương hiệu</small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 align-items-start bg-light p-3 rounded mx-0">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label fw-bold text-muted">Giá Gốc (VNĐ) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" class="form-control form-control-lg" name="base_price" value="@Math.Round(Model.base_price, 0)" required>
+                                <span class="input-group-text fw-bold bg-white">₫</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-danger">Giá Khuyến Mãi (VNĐ)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control form-control-lg border-danger text-danger fw-bold" name="discount_price" value="@Math.Round(Model.discount_price, 0)">
+                                <span class="input-group-text fw-bold bg-white text-danger">₫</span>
+                            </div>
+                            <small class="text-danger fst-italic">Bỏ trống hoặc nhập 0 nếu không giảm giá</small>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 align-items-start">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold text-primary">Ảnh Đại Diện (Chính)</label>
+                            
+                            @if (!string.IsNullOrEmpty(Model.image_url))
+                            {
+                                <div id="main-image-container" class="mb-3 position-relative d-inline-block mt-2">
+                                    <div class="d-flex align-items-center bg-light p-2 rounded border pe-4">
+                                        <img src="@Model.image_url" style="height: 60px; width: 60px; object-fit: cover; border-radius: 6px;" class="me-3 border shadow-sm" />
+                                        <span class="text-muted small fw-bold">Ảnh hiện tại</span>
+                                    </div>
+                                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 start-100 translate-middle rounded-circle shadow"
+                                            style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center;"
+                                            onclick="deleteMainImg(@Model.product_id)" title="Xóa ảnh này">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            }
+                            
+                            <input type="file" class="form-control" name="ImageFile" accept="image/*">
+                            <small class="text-muted">Bỏ trống nếu muốn giữ nguyên ảnh cũ.</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded border border-info border-opacity-25">
+                        <label class="form-label fw-bold text-info"><i class="bi bi-images me-2"></i>Thư viện ảnh chi tiết (Nhiều góc độ)</label>
+                        
+                        @if (Model.GalleryImages != null && Model.GalleryImages.Count > 0)
+                        {
+                            <div class="d-flex flex-wrap gap-3 mb-4 mt-2">
+                                @foreach (var galImg in Model.GalleryImages)
+                                {
+                                    <div class="position-relative gallery-item-box">
+                                        <img src="@galImg" style="height: 80px; width: 80px; object-fit: cover; border-radius: 8px;" class="border shadow-sm" />
+                                        
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 start-100 translate-middle rounded-circle shadow"
+                                                style="width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center;"
+                                                onclick="deleteGalImg(@Model.product_id, '@galImg', this)" title="Xóa ảnh này">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <input type="file" class="form-control" name="GalleryFiles" accept="image/*" multiple>
+                        <small class="text-info fst-italic">Bôi đen chọn nhiều ảnh để úp thêm vào thư viện (Bỏ trống nếu không muốn up thêm).</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Mô tả sản phẩm</label>
+                        <textarea class="form-control" name="description" rows="6">@Model.description</textarea>
+                    </div>
+
+                    <hr class="mb-4">
+                    <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold shadow-sm">
+                        <i class="bi bi-check-circle-fill me-2"></i> LƯU THAY ĐỔI SẢN PHẨM
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 1. HÀM XÓA ẢNH CHÍNH
+        function deleteMainImg(productId) {
+            if (confirm("Bạn có chắc chắn muốn xóa ảnh đại diện này không?")) {
+                fetch(`/Admin/Products/DeleteMainImage?id=${productId}`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Ẩn khối hình ảnh trên giao diện
+                        document.getElementById('main-image-container').style.display = 'none';
+                        // RẤT QUAN TRỌNG: Xóa giá trị trong input hidden để khi bấm Lưu nó gửi NULL về C#
+                        document.getElementById('hidden_image_url').value = '';
+                    } else {
+                        alert("Có lỗi xảy ra, không thể xóa ảnh!");
+                    }
+                })
+                .catch(err => alert("Lỗi kết nối!"));
+            }
+        }
+
+        // 2. HÀM XÓA ẢNH THƯ VIỆN
+        function deleteGalImg(productId, imageUrl, btnElement) {
+            if (confirm("Bạn có chắc chắn muốn xóa ảnh này khỏi thư viện?")) {
+                
+                let formData = new FormData();
+                formData.append('productId', productId);
+                formData.append('imageUrl', imageUrl);
+
+                fetch(`/Admin/Products/DeleteGalleryImage`, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Làm hình ảnh biến mất khỏi giao diện bằng cách xóa thẻ div cha (chứa cái hình)
+                        btnElement.closest('.gallery-item-box').remove();
+                    } else {
+                        alert("Có lỗi xảy ra, không thể xóa ảnh!");
+                    }
+                })
+                .catch(err => alert("Lỗi kết nối!"));
+            }
+        }
+    </script>
+}

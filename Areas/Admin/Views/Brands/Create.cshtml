@@ -1,0 +1,28 @@
+﻿@model WySport.Models.Brand
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Thêm Thương Hiệu";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0"><i class="bi bi-plus-circle-fill me-2 text-success"></i>THÊM THƯƠNG HIỆU</h3>
+        <a href="/Admin/Brands" class="btn btn-outline-secondary fw-bold shadow-sm">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="max-width: 600px;">
+        <div class="card-body p-4">
+            <form action="/Admin/Brands/Create" method="post">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Tên Thương Hiệu <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control form-control-lg" name="brand_name" placeholder="Ví dụ: Nike, Adidas, Puma..." required>
+                </div>
+                <button type="submit" class="btn btn-success btn-lg w-100 fw-bold shadow-sm">
+                    <i class="bi bi-floppy-fill me-2"></i> LƯU THƯƠNG HIỆU
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,187 @@
+﻿@using WySport.Models
+@model List<Product>
+@{
+    ViewData["Title"] = "Trang Chủ";
+}
+
+<style>
+    /* ========================================================== */
+    /* CSS DÙNG CHUNG ĐỂ CANH CHỮ VÀO GIỮA BANNER (FLEXBOX)         */
+    /* ========================================================== */
+    .banner-container-base {
+        height: 450px; /* Chiều cao cố định của Banner */
+        display: flex;
+        align-items: center; /* Canh giữa theo chiều dọc */
+        justify-content: center; /* Canh giữa theo chiều ngang */
+        text-align: center; /* Canh giữa nội dung chữ */
+        color: white;
+        margin-bottom: 3rem; /* mb-5 tương đương 3rem */
+        border-radius: 10px; /* Bo góc nhẹ cho đẹp */
+        overflow: hidden; /* Cắt bỏ phần dư thừa */
+    }
+
+    /* CSS cho Banner dự phòng (Fallback) - Giữ nguyên như cũ */
+    .hero-banner-fallback {
+        background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1200') center/cover no-repeat;
+    }
+
+    /* CSS cho nút "Xem ngay" màu cam */
+    .btn-xemngay {
+        background-color: #FF8C00; 
+        color: white; 
+        border: none; 
+        font-weight: bold; 
+        padding: 12px 30px; 
+        border-radius: 30px; 
+        letter-spacing: 1px; 
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-xemngay:hover { 
+        background-color: #e67e00; 
+        transform: scale(1.05); 
+        color: white; 
+    }
+    
+    /* CSS cho các Danh mục và Sản phẩm (Giữ nguyên) */
+    .category-card { transition: 0.3s; border: none; overflow: hidden; border-radius: 10px; }
+    .category-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+    .category-img { height: 220px; object-fit: cover; transition: 0.5s; }
+    .category-card:hover .category-img { transform: scale(1.1); }
+</style>
+
+@if (ViewBag.BannerImage != null)
+{
+    <div class="container-fluid p-0 shadow-sm banner-container-base" 
+         style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('@ViewBag.BannerImage') center/cover no-repeat;">
+        
+        <div>
+            <h1 class="display-3 fw-bolder mb-3" style="color: #FF8C00; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">THẾ GIỚI THỂ THAO</h1>
+            
+            <h3 class="mb-4 fw-light text-white">Đỉnh Cao Phong Độ - Đột Phá Giới Hạn</h3>
+            
+            <a href="@ViewBag.BannerLink" class="btn-xemngay fs-5">
+                XEM NGAY <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="banner-container-base hero-banner-fallback">
+        <div>
+            <h1 class="display-3 fw-bolder mb-3" style="color: #FF8C00; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">THẾ GIỚI THỂ THAO</h1>
+            <h3 class="mb-4 fw-light">Đỉnh Cao Phong Độ - Đột Phá Giới Hạn</h3>
+            <a href="/Products" class="btn-xemngay fs-5">XEM NGAY <i class="bi bi-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+}
+
+<div class="container" style="max-width: 1200px;">
+    
+    <div class="text-center mb-4">
+        <h2 class="fw-bold" style="color: #002D62;">DANH MỤC NỔI BẬT</h2>
+        <div style="width: 80px; height: 3px; background-color: #FF8C00; margin: 10px auto;"></div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card category-card shadow-sm h-100">
+                <div class="overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1511886929837-354d827aae26?auto=format&fit=crop&w=600" class="card-img-top category-img" alt="Bóng đá">
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">GIÀY BÓNG ĐÁ</h5>
+                    <a href="/Products/Featured?type=giaybongda" class="text-decoration-none" style="color: #FF8C00; font-weight: 600;">Xem thêm <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card category-card shadow-sm h-100">
+                <div class="overflow-hidden">
+                    <img src="~/images/votcaulong.jpg" class="card-img-top category-img" alt="Cầu lông">
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">VỢT CẦU LÔNG</h5>
+                    <a href="/Products/Featured?type=votcaulong" class="text-decoration-none" style="color: #FF8C00; font-weight: 600;">Xem thêm <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card category-card shadow-sm h-100">
+                <div class="overflow-hidden">
+                    <img src="~/images/quanao.jpg" class="card-img-top category-img" alt="Quần áo thể thao">
+                </div>
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">QUẦN ÁO THỂ THAO</h5>
+                    <a href="/Products/Featured?type=quanao" class="text-decoration-none" style="color: #FF8C00; font-weight: 600;">Xem thêm <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mb-4 mt-5">
+        <h2 class="fw-bold" style="color: #002D62;">SẢN PHẨM MỚI NHẤT</h2>
+        <div style="width: 80px; height: 3px; background-color: #FF8C00; margin: 10px auto;"></div>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+    }
+
+    <div class="row g-4 mb-5">
+        @if (Model != null && Model.Count > 0)
+        {
+            foreach (var item in Model)
+            {
+                <div class="col-md-3 col-sm-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-3 product-card position-relative" style="transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                        
+                        <span class="badge bg-danger position-absolute" style="top: 10px; right: 10px; z-index: 2;">MỚI</span>
+
+                        <a href="/Products/Details/@item.product_id" class="text-decoration-none text-dark d-flex flex-column h-100">
+                            <img src="@item.image_url" class="card-img-top p-3" alt="@item.product_name" style="height: 250px; object-fit: contain;" onerror="this.src='https://placehold.co/250x250?text=No+Image'">
+                            
+                            <div class="card-body text-center d-flex flex-column justify-content-end border-top mt-auto pt-3">
+                                <small class="text-muted mb-1">@item.category_name</small>
+                                <h6 class="card-title fw-bold text-truncate mb-2" title="@item.product_name">@item.product_name</h6>
+                                
+                                @if (item.discount_price > 0 && item.discount_price < item.base_price)
+                                {
+                                    <div class="mb-3">
+                                        <span class="card-text fw-bold fs-5 me-2" style="color: #FF8C00;">@item.discount_price.ToString("N0")đ</span>
+                                        <span class="text-muted text-decoration-line-through" style="font-size: 0.9rem;">@item.base_price.ToString("N0")đ</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="card-text fw-bold fs-5 mb-3" style="color: #FF8C00;">@item.base_price.ToString("N0")đ</p>
+                                }
+                                
+                                <button class="btn w-100 text-white fw-bold" style="background-color: #002D62;">
+                                    <i class="bi bi-cart-plus me-1"></i> XEM CHI TIẾT
+                                </button>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5">
+                <p class="text-muted fs-5">Hiện chưa có sản phẩm nào.</p>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mb-5">
+        <a href="/Products" class="btn btn-outline-primary fw-bold px-4 py-2" style="border-color: #002D62; color: #002D62;">
+            XEM TẤT CẢ SẢN PHẨM <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+</div>
